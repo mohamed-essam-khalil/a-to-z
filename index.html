@@ -474,6 +474,36 @@ html[data-theme="dark"] .sumbox .st,html[data-theme="dark"] .model .mlab{color:v
 .ctable .one dl>div{grid-template-columns:1fr auto}.ctable .one dd{font-weight:700;color:var(--green3)}.ctable .one dt{color:var(--fg);font-weight:500}
 
 </style>
+<style id="ds-tokens">
+/* ============ A to Z design system (single source of truth) ============
+   Type: 12/13 caption, 14/20 small, 16/24 body, 18/26 lead, 20/28 h3, 24/32 h2, 34/40 h1
+   Space: 4 8 12 16 24 32 48 64   Radii: 10 16 22 999
+   Greens: --green deep, --green2 raised, --green3 accent. One gold, one ink.
+   Shadows: two soft only. Motion: 140ms press, 240ms hover, 520ms reveal.
+   ===================================================================== */
+:root{
+ --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--sp-8:64px;
+ --r-1:10px;--r-2:16px;--r-3:22px;--r-pill:999px;
+ --sh-1:0 1px 2px rgba(15,45,30,.06),0 1px 3px rgba(15,45,30,.08);
+ --sh-2:0 6px 24px rgba(15,45,30,.10),0 2px 6px rgba(15,45,30,.06);
+ --dur-press:140ms;--dur-hover:240ms;--dur-reveal:520ms;
+}
+@media (prefers-reduced-motion:no-preference){
+ html.js-motion .reveal{opacity:0;transform:translate3d(0,18px,0);transition:opacity var(--dur-reveal) var(--ease-out),transform var(--dur-reveal) var(--ease-out);transition-delay:calc(var(--i,0)*70ms)}
+ html.js-motion .reveal.in{opacity:1;transform:none}
+ .view{animation:viewIn var(--dur-reveal) var(--ease-out) both}
+ @keyframes viewIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .btn,.lpcard,.card,.task,.choice{transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background-color var(--dur-hover) var(--ease-out),border-color var(--dur-hover) var(--ease-out)}
+ .btn:hover,.lpcard:hover,.card:hover,.task:hover,.choice:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
+ .btn:active,.lpcard:active,.card:active,.task:active,.choice:active{transform:translateY(0) scale(.985);transition-duration:var(--dur-press)}
+}
+@media (prefers-reduced-motion:reduce){
+ html.js-motion .reveal{opacity:1;transform:none}
+ .btn,.lpcard,.card,.task,.choice{transition:none}
+}
+</style>
 </head>
 <body>
 <script>try{var t=JSON.parse(localStorage.getItem("atoz_theme"));if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}
@@ -768,6 +798,27 @@ $("#gForm").onsubmit=async e=>{
     thrClear();$("#p").value="";if(location.hash&&location.hash!=="#/")history.replaceState(null,"",location.pathname+location.search+"#/");await startSession(r.data.session);
   }catch(x){err.textContent="Something went wrong. Check your connection and try again."}finally{go.disabled=false;go.textContent=goLbl}
 };
+/* design system: scroll reveals with stagger, one observer, transform only */
+try{
+ document.documentElement.classList.add("js-motion");
+ const SEL=".lp-sec,.lpcard,.lpstep,.panel,.card,.stat,.empty,.mentor,.grp";
+ let io=null;
+ function scan(root){
+  if(!("IntersectionObserver" in window))return;
+  if(!io)io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08});
+  (root||document).querySelectorAll(SEL).forEach(function(el){
+   if(el.dataset.rv)return;el.dataset.rv="1";
+   const p=el.parentElement;
+   const sibs=p?Array.prototype.filter.call(p.children,function(c){return c.matches&&c.matches(SEL)}):[el];
+   const i=Math.min(Math.max(sibs.indexOf(el),0),6);
+   el.style.setProperty("--i",i);
+   el.classList.add("reveal");io.observe(el);
+  });
+ }
+ let t=null;function schedule(){if(t)return;t=setTimeout(function(){t=null;scan(document)},120)}
+ try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ if(document.readyState!=="loading")scan(document);else addEventListener("DOMContentLoaded",function(){scan(document)});
+}catch(e){}
 /* data helpers */
 const prog=()=>P_TOPIC;
 const setDone=(k,v)=>{if(v){P_TOPIC[k]=1;pSet("topic",k,1)}else{delete P_TOPIC[k];dbDel("topic",k)}};
