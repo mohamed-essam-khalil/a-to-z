@@ -718,6 +718,14 @@ const pSet=(kind,ref,val)=>dbUp("progress",{user_id:UID,kind,ref,value:String(va
 function toast(msg,err){const t=$("#toast");t.innerHTML=(err?`<span class="tico">!</span>`:`<span class="tico">${svg("check")}</span>`)+esc(msg);t.classList.toggle("err",!!err);t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3000)}
 function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null}}
 /* gate */
+/* auth throttle: cooldown after repeated failed attempts (client side) */
+const THR_KEY="atoz_auth_throttle";
+function thrGet(){try{return JSON.parse(localStorage.getItem(THR_KEY)||"{}")||{}}catch(e){return{}}}
+function thrSet(o){try{localStorage.setItem(THR_KEY,JSON.stringify(o))}catch(e){}}
+function thrState(){const o=thrGet(),now=Date.now();if(o.until&&o.until>now)return{wait:Math.ceil((o.until-now)/1000),fails:o.fails||0};return{wait:0,fails:o.fails||0}}
+function thrFail(){const f=(thrGet().fails||0)+1;const step=f>=8?600:f>=5?120:f>=3?30:0;thrSet({fails:f,until:step?Date.now()+step*1000:0});return{fails:f,wait:step}}
+function thrClear(){thrSet({fails:0,until:0})}
+function thrCountdown(go){setTimeout(function(){let n=thrState().wait;if(!n)return;const lbl=go.textContent;go.disabled=true;go.textContent="Try again in "+n+"s";const t=setInterval(function(){n--;const st=thrState();if(n<=0||st.wait<=0){clearInterval(t);go.disabled=false;go.textContent=lbl;if($("#err"))$("#err").textContent="";return}go.textContent="Try again in "+n+"s"},1000)},0)}
 function drawGate(){
   $("#gSub").textContent=CONFIG.tagline+" · Sign in or create a new account";
   $("#tLogin").classList.toggle("on",mode==="login");$("#tNew").classList.toggle("on",mode==="new");
@@ -728,12 +736,14 @@ function drawGate(){
   $("#gForgot").hidden=(mode!=="login");$("#gBack").hidden=!(fg||rc);$(".tabs").hidden=(fg||rc);
   if(rc)$("#gSub").textContent="Choose a new password for your account";else if(fg)$("#gSub").textContent="We will email you a link to reset your password";
 }
-$("#tLogin").onclick=()=>{mode="login";$("#gMsg").textContent="";drawGate()};$("#tNew").onclick=()=>{mode="new";$("#gMsg").textContent="";drawGate()};
+$("#tLogin").onclick=()=>{mode="login";$("#gMsg").textContent="";drawGate()};
+try{const t0=thrState();if(t0.wait>0){$("#err").textContent="Too many attempts. Wait "+t0.wait+" seconds before trying again.";thrCountdown($("#gGo"))}}catch(e){}$("#tNew").onclick=()=>{mode="new";$("#gMsg").textContent="";drawGate()};
 $("#gForgot").onclick=()=>{mode="forgot";$("#gMsg").textContent="";drawGate()};$("#gBack").onclick=()=>{mode="login";$("#gMsg").textContent="";drawGate()};
 $("#gForm").onsubmit=async e=>{
   e.preventDefault();const em=$("#u").value.trim().toLowerCase(),p=$("#p").value,err=$("#err"),msg=$("#gMsg"),go=$("#gGo");
   err.textContent="";msg.textContent="";
   if(!sb){err.textContent="Could not load the sign-in service. Check your connection and reload.";return}
+  const th0=thrState();if(th0.wait>0){err.textContent="Too many attempts. Wait "+th0.wait+" seconds before trying again.";thrCountdown(go);return}
   const back=location.origin+location.pathname;go.disabled=true;const goLbl=go.textContent;go.textContent=mode==="new"?"Creating your account…":mode==="forgot"?"Sending the link…":"Signing in…";
   try{
     if(mode==="recover"){
@@ -743,19 +753,19 @@ $("#gForm").onsubmit=async e=>{
     if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent="Enter a valid email address.";return}
     if(mode==="forgot"){
       const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});
-      if(r.error){err.textContent=/rate|seconds/i.test(r.error.message)?"Too many emails sent. Wait a few minutes and try again.":r.error.message;return}
+      if(r.error){const th=thrFail();err.textContent=(/rate|seconds/i.test(r.error.message)?"Too many emails sent. Wait a few minutes and try again.":r.error.message)+(th.wait?" Too many attempts: wait "+th.wait+" seconds.":"");if(th.wait)thrCountdown(go);return}
       msg.textContent="If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.";return}
     if(p.length<8){err.textContent="Your password must be at least 8 characters.";return}
     if(mode==="new"){
       PENDING_NAME=$("#nm").value.trim();
       const r=await sb.auth.signUp({email:em,password:p,options:{emailRedirectTo:back}});
-      if(r.error){err.textContent=/rate|seconds/i.test(r.error.message)?"Too many emails sent. Wait a few minutes and try again.":r.error.message;return}
+      if(r.error){const th=thrFail();err.textContent=(/rate|seconds/i.test(r.error.message)?"Too many emails sent. Wait a few minutes and try again.":r.error.message)+(th.wait?" Too many attempts: wait "+th.wait+" seconds.":"");if(th.wait)thrCountdown(go);return}
       if(r.data.session){await startSession(r.data.session);return}
       if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){err.textContent="This email may already have an account. Try Sign in, or use Forgot password.";return}
       mode="login";drawGate();$("#gMsg").textContent="Check your email. We sent you a link to confirm your account. After you tap it, come back here and sign in.";return}
     const r=await sb.auth.signInWithPassword({email:em,password:p});
-    if(r.error){err.textContent=/banned|suspend/i.test(r.error.message)?"This account is suspended. Please contact your mentor or the A to Z team.":/confirm/i.test(r.error.message)?"Please confirm your email first. Check your inbox for the link we sent.":/invalid/i.test(r.error.message)?"Wrong email or password. If you don't have an account yet, choose New account.":r.error.message;return}
-    $("#p").value="";if(location.hash&&location.hash!=="#/")history.replaceState(null,"",location.pathname+location.search+"#/");await startSession(r.data.session);
+    if(r.error){const th=thrFail();err.textContent=(/banned|suspend/i.test(r.error.message)?"This account is suspended. Please contact your mentor or the A to Z team.":/confirm/i.test(r.error.message)?"Please confirm your email first. Check your inbox for the link we sent.":/invalid/i.test(r.error.message)?"Wrong email or password. If you don't have an account yet, choose New account.":r.error.message)+(th.wait?" Too many attempts: wait "+th.wait+" seconds before trying again.":"");if(th.wait)thrCountdown(go);return}
+    thrClear();$("#p").value="";if(location.hash&&location.hash!=="#/")history.replaceState(null,"",location.pathname+location.search+"#/");await startSession(r.data.session);
   }catch(x){err.textContent="Something went wrong. Check your connection and try again."}finally{go.disabled=false;go.textContent=goLbl}
 };
 /* data helpers */
