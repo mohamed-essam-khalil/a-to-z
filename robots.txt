@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mohamed-essam-khalil.github.io/a-to-z/sitemap.xml
