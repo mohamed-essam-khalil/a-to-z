@@ -1,0 +1,15 @@
+# A to Z — With U till Exam
+
+> A study platform for Egyptian medical students: one ordered path per subject, MCQs with explanations, OSCE station checklists, and a mentor who follows your week until the exam.
+
+## Pages
+
+- [Home](https://mohamed-essam-khalil.github.io/a-to-z/): what the platform is, how a week runs, what you learn with, mentorship, and the WhatsApp contact.
+- [Mentor dashboard](https://mohamed-essam-khalil.github.io/a-to-z/mentor.html): for assigned mentors only, marked noindex; not public content.
+
+## About this site
+
+- Language: English. Audience: Egyptian medical students preparing for faculty exams and the OSCE.
+- The study app itself sits behind sign-in. Its screens use hash routes (#/q, #/s/...) and are not individually addressable or indexable.
+- Topics, questions, station checklists and mentor messages are private to enrolled students and are not published as pages.
+- Contact: WhatsApp +20 101 508 6088.
