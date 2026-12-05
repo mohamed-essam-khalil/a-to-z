@@ -479,7 +479,8 @@ html[data-theme="dark"] .sumbox .st,html[data-theme="dark"] .model .mlab{color:v
    Type: 12/13 caption, 14/20 small, 16/24 body, 18/26 lead, 20/28 h3, 24/32 h2, 34/40 h1
    Space: 4 8 12 16 24 32 48 64   Radii: 10 16 22 999
    Greens: --green deep, --green2 raised, --green3 accent. One gold, one ink.
-   Shadows: two soft only. Motion: 140ms press, 240ms hover, 520ms reveal.
+   Shadows: two soft only. Motion: the atoz-motion pack below, mapped to these tokens:
+   520ms reveal on the site's own easing curve, 240ms card lift, 140ms press, gold focus ring.
    ===================================================================== */
 :root{
  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--sp-8:64px;
@@ -488,22 +489,134 @@ html[data-theme="dark"] .sumbox .st,html[data-theme="dark"] .model .mlab{color:v
  --sh-2:0 6px 24px rgba(15,45,30,.10),0 2px 6px rgba(15,45,30,.06);
  --dur-press:140ms;--dur-hover:240ms;--dur-reveal:520ms;
 }
-@media (prefers-reduced-motion:no-preference){
- html.js-motion .reveal{opacity:0;transform:translate3d(0,18px,0);transition:opacity var(--dur-reveal) var(--ease-out),transform var(--dur-reveal) var(--ease-out);transition-delay:calc(var(--i,0)*70ms)}
- html.js-motion .reveal.in{opacity:1;transform:none}
- .view{animation:viewIn var(--dur-reveal) var(--ease-out) both}
- @keyframes viewIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+/* the headline stays visible from the first paint so the hero stagger cannot delay LCP */
+.atoz-motion-ready [data-atoz-hero] > h1,
+.atoz-motion-ready [data-atoz-hero] h1[data-atoz-hero-item]{opacity:1!important;transform:none!important;transition:none!important}
+/* card hover keeps the site's softer shadow */
+.atoz-motion-enabled [data-atoz-card]:hover{box-shadow:var(--sh-2)}
+/*
+ * AtoZ Motion System
+ * Lightweight, dependency-free UI motion that inherits the site's existing theme.
+ * Add this file to the global stylesheet of the AtoZ project.
+ */
+
+:root {
+  --atoz-motion-duration: 520ms;
+  --atoz-motion-ease: var(--ease, cubic-bezier(.22,.61,.36,1));
+  --atoz-motion-lift: 18px;
+  --atoz-motion-card-lift: 2px;
+  --atoz-motion-accent: var(--gold, #f2a413);
 }
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
- .btn,.lpcard,.card,.task,.choice{transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background-color var(--dur-hover) var(--ease-out),border-color var(--dur-hover) var(--ease-out)}
- .btn:hover,.lpcard:hover,.card:hover,.task:hover,.choice:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
- .btn:active,.lpcard:active,.card:active,.task:active,.choice:active{transform:translateY(0) scale(.985);transition-duration:var(--dur-press)}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
-@media (prefers-reduced-motion:reduce){
- html.js-motion .reveal{opacity:1;transform:none}
- .btn,.lpcard,.card,.task,.choice{transition:none}
+
+/* Elements only become hidden after the JS system has initialized successfully.
+   Without JavaScript, every part of the site remains visible. */
+.atoz-motion-ready [data-atoz-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--atoz-motion-lift), 0);
+  transition:
+    opacity var(--atoz-motion-duration) var(--atoz-motion-ease),
+    transform var(--atoz-motion-duration) var(--atoz-motion-ease);
+  transition-delay: var(--atoz-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.atoz-motion-ready [data-atoz-reveal].atoz-is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* A little more presence for the first screen, without changing its layout. */
+.atoz-motion-ready [data-atoz-hero] [data-atoz-hero-item] {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 720ms var(--atoz-motion-ease),
+    transform 720ms var(--atoz-motion-ease);
+  transition-delay: var(--atoz-hero-delay, 0ms);
+}
+
+.atoz-motion-ready [data-atoz-hero].atoz-hero-visible [data-atoz-hero-item] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Gentle interaction feedback; current colors, borders and typography are preserved. */
+.atoz-motion-enabled :where(a, button, [role="button"], input[type="submit"], input[type="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease,
+    opacity 180ms ease;
+}
+
+.atoz-motion-enabled :where(button, [role="button"], input[type="submit"], input[type="button"]):active {
+  transform: scale(.98);
+}
+
+.atoz-motion-enabled :where(a, button, [role="button"], input[type="submit"], input[type="button"]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--atoz-motion-accent) 42%, transparent);
+  outline-offset: 3px;
+}
+
+/* Cards are only enhanced when they have been identified by the script. */
+.atoz-motion-enabled [data-atoz-card] {
+  transform: translateZ(0);
+  transition:
+    transform 240ms var(--atoz-motion-ease),
+    box-shadow 240ms var(--atoz-motion-ease),
+    border-color 240ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atoz-motion-enabled [data-atoz-card]:hover {
+    transform: translate3d(0, calc(-1 * var(--atoz-motion-card-lift)), 0);
+  }
+}
+
+/* Opt-in progress animation: set data-atoz-progress="0..100" on the fill element. */
+.atoz-motion-enabled [data-atoz-progress] {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 900ms var(--atoz-motion-ease);
+}
+
+.atoz-motion-enabled [data-atoz-progress].atoz-progress-visible {
+  transform: scaleX(var(--atoz-progress-value, 0));
+}
+
+/* Opt-in counters use data-atoz-count and are not applied to arbitrary numbers. */
+.atoz-motion-enabled [data-atoz-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .atoz-motion-ready [data-atoz-reveal],
+  .atoz-motion-ready [data-atoz-reveal].atoz-is-visible,
+  .atoz-motion-ready [data-atoz-hero] [data-atoz-hero-item],
+  .atoz-motion-ready [data-atoz-hero].atoz-hero-visible [data-atoz-hero-item] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+
+  .atoz-motion-enabled :where(a, button, [role="button"], input[type="submit"], input[type="button"]),
+  .atoz-motion-enabled [data-atoz-card],
+  .atoz-motion-enabled [data-atoz-progress] {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 </style>
+
 </head>
 <body>
 <script>try{var t=JSON.parse(localStorage.getItem("atoz_theme"));if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}
@@ -798,27 +911,6 @@ $("#gForm").onsubmit=async e=>{
     thrClear();$("#p").value="";if(location.hash&&location.hash!=="#/")history.replaceState(null,"",location.pathname+location.search+"#/");await startSession(r.data.session);
   }catch(x){err.textContent="Something went wrong. Check your connection and try again."}finally{go.disabled=false;go.textContent=goLbl}
 };
-/* design system: scroll reveals with stagger, one observer, transform only */
-try{
- document.documentElement.classList.add("js-motion");
- const SEL=".lp-sec,.lpcard,.lpstep,.panel,.card,.stat,.empty,.mentor,.grp";
- let io=null;
- function scan(root){
-  if(!("IntersectionObserver" in window))return;
-  if(!io)io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08});
-  (root||document).querySelectorAll(SEL).forEach(function(el){
-   if(el.dataset.rv)return;el.dataset.rv="1";
-   const p=el.parentElement;
-   const sibs=p?Array.prototype.filter.call(p.children,function(c){return c.matches&&c.matches(SEL)}):[el];
-   const i=Math.min(Math.max(sibs.indexOf(el),0),6);
-   el.style.setProperty("--i",i);
-   el.classList.add("reveal");io.observe(el);
-  });
- }
- let t=null;function schedule(){if(t)return;t=setTimeout(function(){t=null;scan(document)},120)}
- try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true})}catch(e){}
- if(document.readyState!=="loading")scan(document);else addEventListener("DOMContentLoaded",function(){scan(document)});
-}catch(e){}
 /* data helpers */
 const prog=()=>P_TOPIC;
 const setDone=(k,v)=>{if(v){P_TOPIC[k]=1;pSet("topic",k,1)}else{delete P_TOPIC[k];dbDel("topic",k)}};
@@ -1842,6 +1934,173 @@ addEventListener("hashchange",()=>{const tst=document.querySelector("#toast");if
   }catch(e){}
   if(hashErr){mode="login"}
   boot();
+})();
+</script>
+<script>
+/*
+ * AtoZ Motion System
+ * No framework and no external dependencies.
+ * Load with `defer` or import once from the app entry point.
+ */
+(() => {
+  'use strict';
+
+  const ROOT = document.documentElement;
+  const REDUCED = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+  const REVEAL_SELECTOR = '[data-atoz-reveal]';
+
+  if (ROOT.dataset.atozMotionInitialized === 'true') return;
+  ROOT.dataset.atozMotionInitialized = 'true';
+  ROOT.classList.add('atoz-motion-enabled');
+
+  // Respect accessibility settings and keep every element visible.
+  if (REDUCED || !('IntersectionObserver' in window)) {
+    document.querySelectorAll(REVEAL_SELECTOR).forEach(el => el.classList.add('atoz-is-visible'));
+    document.querySelectorAll('[data-atoz-hero]').forEach(el => el.classList.add('atoz-hero-visible'));
+    document.querySelectorAll('[data-atoz-progress]').forEach(el => el.classList.add('atoz-progress-visible'));
+    return;
+  }
+
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('atoz-is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+
+  const heroObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('atoz-hero-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.08 });
+
+  const progressObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('atoz-progress-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+
+  function markReveal(el, delay = 0) {
+    if (!(el instanceof HTMLElement) || el.dataset.atozMotionOff === 'true') return;
+    if (el.dataset.atozRevealMarked === 'true') return;
+    el.dataset.atozRevealMarked = 'true';
+    el.setAttribute('data-atoz-reveal', '');
+    if (delay) el.style.setProperty('--atoz-reveal-delay', `${Math.min(delay, 360)}ms`);
+    revealObserver.observe(el);
+  }
+
+  function markCard(el) {
+    if (!(el instanceof HTMLElement) || el.dataset.atozMotionOff === 'true') return;
+    if (el.dataset.atozCardMarked === 'true') return;
+    el.dataset.atozCardMarked = 'true';
+    el.setAttribute('data-atoz-card', '');
+  }
+
+  function setupHero() {
+    const explicitHero = document.querySelector('[data-atoz-hero]');
+    const firstHeading = document.querySelector('main h1, [role="main"] h1, h1');
+    const hero = explicitHero || firstHeading?.closest('header, section, article, div') || document.querySelector('main > section, main > div');
+    if (!hero || hero.dataset.atozHeroMarked === 'true') return;
+
+    hero.dataset.atozHeroMarked = 'true';
+    hero.setAttribute('data-atoz-hero', '');
+    const items = Array.from(hero.children).filter(child => {
+      return child instanceof HTMLElement && !child.matches('script, style, noscript, nav');
+    });
+    items.slice(0, 5).forEach((item, index) => {
+      item.setAttribute('data-atoz-hero-item', '');
+      item.style.setProperty('--atoz-hero-delay', `${index * 95}ms`);
+    });
+    heroObserver.observe(hero);
+  }
+
+  function setupProgress() {
+    document.querySelectorAll('[data-atoz-progress]').forEach(el => {
+      if (el.dataset.atozProgressMarked === 'true') return;
+      const raw = Number(el.getAttribute('data-atoz-progress'));
+      if (!Number.isFinite(raw)) return;
+      const value = Math.max(0, Math.min(100, raw)) / 100;
+      el.style.setProperty('--atoz-progress-value', String(value));
+      el.dataset.atozProgressMarked = 'true';
+      progressObserver.observe(el);
+    });
+  }
+
+  function scan(root = document) {
+    // Hero: animate only the first meaningful introductory block.
+    setupHero();
+
+    // Reveal top-level page sections (not every nested section).
+    root.querySelectorAll?.('main > section, main > article, [role="main"] > section, [data-atoz-reveal]').forEach(el => {
+      if (el.matches('[data-atoz-reveal]') && el.dataset.atozRevealMarked === 'true') return;
+      markReveal(el);
+    });
+
+    // Detect common card patterns without touching form controls or navigation.
+    root.querySelectorAll?.('article, [data-card], [class*="card" i]').forEach(el => {
+      if (el.closest('nav, header, footer, form')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 80 || rect.height < 50) return;
+      markCard(el);
+    });
+
+    // Add a restrained reveal to standalone content groups after the hero.
+    root.querySelectorAll?.('main h2, [role="main"] h2').forEach(heading => {
+      const block = heading.parentElement;
+      if (!block || block.closest('[data-atoz-hero]')) return;
+      if (block.children.length <= 4) markReveal(block);
+    });
+
+    setupProgress();
+  }
+
+  // Initialize first, then enable the hidden/reveal CSS state.
+  scan(document);
+  ROOT.classList.add('atoz-motion-ready');
+
+  // Support client-side navigation and content loaded after the initial page render.
+  let mutationQueued = false;
+  const mutationObserver = new MutationObserver(records => {
+    const added = records.some(record => Array.from(record.addedNodes).some(node => node.nodeType === 1));
+    if (!added || mutationQueued) return;
+    mutationQueued = true;
+    requestAnimationFrame(() => {
+      mutationQueued = false;
+      scan(document);
+    });
+  });
+  mutationObserver.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+<script>
+/* bridge: mark the landing sections and cards for the motion pack, stagger cards,
+   and hand existing progress fills to the pack's progress state. */
+(function(){
+  try{
+    document.querySelectorAll("#lp .lp-sec").forEach(function(sec){sec.setAttribute("data-atoz-reveal","")});
+    document.querySelectorAll("#lp .lpcard").forEach(function(card,i){
+      card.setAttribute("data-atoz-card","");
+      card.setAttribute("data-atoz-reveal","");
+      card.style.setProperty("--atoz-reveal-delay",(Math.min(i,5)*60)+"ms");
+    });
+    function wireProg(root){
+      (root||document).querySelectorAll(".prog > i").forEach(function(el){
+        if(el.dataset.atozProgress)return;
+        var m=(el.getAttribute("style")||"").match(/width:\s*([0-9.]+)%/);
+        if(!m)return;
+        el.setAttribute("data-atoz-progress",m[1]);
+        el.style.width="100%";
+      });
+    }
+    wireProg(document);
+    new MutationObserver(function(){wireProg(document)}).observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
 })();
 </script>
 </body>
