@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<body>
+
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="description" content="A to Z mentor dashboard — assigned students, progress, weak topics, tasks and feedback.">
+<link rel="icon" href="data:,">
+<title>A to Z — Mentor Dashboard</title>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&amp;display=block" rel="stylesheet">
+<script>try{var t=JSON.parse(localStorage.getItem("atoz_theme"));if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+<style>
+:root{
+  --green:#0f2d1e; --green-2:#17402b; --green-3:#2f7d52; --gold:#f2a413; --gold-h:#e09600; --on-gold:#1a1204;
+  --bg:#f6f7f4; --card:#ffffff; --fg:#14231a; --muted:#5b6b5f; --line:#e2e8e1; --soft:#eef2ec;
+  --good:#1e7a47; --good-bg:#e6f4ec; --warn:#8a5a00; --warn-bg:#fdf3d7; --bad:#b03a4b; --bad-bg:#fbe9ec;
+  --ease:cubic-bezier(0.22,1,0.36,1);
+  --shadow:0 1px 2px rgba(15,45,30,.06),0 6px 20px rgba(15,45,30,.06);
+}
+html[data-theme="dark"]{ --bg:#0d1511; --card:#16211a; --fg:#eef3ee; --muted:#9db0a2; --line:#26362c; --soft:#1d2c23;
+    --good-bg:#123324; --warn-bg:#3a2c08; --bad-bg:#3a1a20; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:24px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none} button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;text-wrap:balance;margin:0}
+.h1{font-size:30px;line-height:36px;font-weight:700}
+.h2{font-size:24px;line-height:32px;font-weight:600}
+.h3{font-size:18px;line-height:28px;font-weight:600;margin:0}
+.cap{font-size:14px;line-height:20px;color:var(--muted)}
+.small{font-size:12px;line-height:16px;color:var(--muted)}
+p{margin:0;text-wrap:pretty}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;border-radius:14px;padding:12px 20px;font-weight:700;font-size:16px;line-height:24px;background:var(--gold);color:var(--on-gold);min-height:48px;transition:background .3s var(--ease),transform .3s var(--ease)}
+.btn:hover{background:var(--gold-h)} .btn:active{transform:scale(.98)}
+.btn.quiet{background:var(--card);color:var(--fg);border:1px solid var(--line)} .btn.quiet:hover{background:var(--soft)}
+.btn.green{background:var(--green-3);color:#fff} .btn.green:hover{background:var(--green-2)}
+.btn.sm{padding:8px 16px;font-size:14px;line-height:20px;min-height:40px;border-radius:12px}
+.btn.block{width:100%}
+/* header */
+.top{background:var(--green);color:#fff;position:sticky;top:0;z-index:30}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.wordmark{font-family:"Source Serif 4",Georgia,serif;font-size:24px;font-weight:700;letter-spacing:.2px}
+.wordmark span{color:var(--gold)}
+.top .tag{font-size:12px;line-height:16px;color:rgba(255,255,255,.72);display:block}
+.mentor-chip{display:flex;align-items:center;gap:10px;margin-left:auto}
+.avatar{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none;font-weight:800}
+.mentor-chip .who{line-height:18px}
+.mentor-chip .who b{font-size:14px;display:block}
+.mentor-chip .who span{font-size:12px;color:rgba(255,255,255,.72)}
+.hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:13px;line-height:18px;cursor:pointer;text-decoration:none;min-height:36px;font-family:inherit}
+.hbtn:hover{background:rgba(255,255,255,.1)}
+.skl{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--soft,#eef2ec) 25%,var(--line,#e3e8e0) 50%,var(--soft,#eef2ec) 75%);background-size:200% 100%;animation:skl 1.2s linear infinite;margin-bottom:12px}
+@keyframes skl{to{background-position:-200% 0}}
+.nav{background:var(--green-2)}
+.nav .in{max-width:1080px;margin:0 auto;padding:0 8px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 14px;color:rgba(255,255,255,.72);font-weight:600;font-size:14px;line-height:20px;white-space:nowrap;border-bottom:3px solid transparent;min-height:48px;transition:color .3s var(--ease)}
+@media (max-width:560px){.nav a{padding:12px 8px;font-size:13px;gap:6px}.top .in{gap:8px;padding:10px 12px;flex-wrap:wrap}.top .tag{font-size:11px;line-height:14px;max-width:132px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mentor-chip .who{display:none}.mentor-chip .avatar{width:34px;height:34px}.hbtn{padding:8px 9px;font-size:12px}}
+.nav a:hover{color:#fff} .nav a.on{color:#fff;border-bottom-color:var(--gold)}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+.view{animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}*{transition:none!important}}
+.sample{display:inline-flex;align-items:center;gap:8px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12px;line-height:16px;font-weight:700;margin-bottom:16px}
+html[data-theme="dark"] .sample{color:#f2c14e}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;line-height:20px;color:var(--muted);margin-bottom:16px}
+.crumb a{color:var(--green-3);font-weight:600;padding:4px 0}.crumb a:hover{text-decoration:underline}
+/* summary strip */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.stat b{font-size:24px;line-height:32px;display:block}
+.stat span{font-size:12px;line-height:16px;color:var(--muted)}
+/* student rows */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.fbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px;transition:background .3s var(--ease),border-color .3s var(--ease)}
+.fbtn:hover{border-color:var(--green-3)} .fbtn.on{background:var(--green);color:#fff;border-color:var(--green)}
+.srow{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s var(--ease)}
+a.srow:hover{transform:translateY(-2px);border-color:var(--green-3)} a.srow:active{transform:scale(.99)}
+.srow .avatar{background:var(--soft);color:var(--green-3);width:48px;height:48px;border-radius:14px;font-size:16px}
+.srow .grow{flex:1;min-width:0}
+.srow .top-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.prog{height:8px;background:var(--soft);border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--green-3);border-radius:8px;transition:width .5s var(--ease)}
+.prog i.low{background:var(--bad)} .prog i.mid{background:#d99a06}
+.prow{display:flex;align-items:center;gap:12px}.prow .prog{flex:1}.prow b{font-size:14px;flex:none}
+.metrics{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font-size:14px;line-height:20px}
+.metrics span{color:var(--muted)} .metrics b{color:var(--fg)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);color:var(--green-2);border-radius:10px;padding:4px 10px;font-size:12px;line-height:16px;font-weight:700}
+html[data-theme="dark"] .chip{color:#a8d5b8}
+.chip.good{background:var(--good-bg);color:var(--good)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)}
+html[data-theme="dark"] .chip.warn{color:#f2c14e}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+/* panels */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.split{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.split{grid-template-columns:1fr 1fr}.split .panel{margin-bottom:0}}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}
+.weak{padding:12px 0;border-bottom:1px solid var(--line)} .weak:last-child{border-bottom:0;padding-bottom:0}
+.weak .wl{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px}
+.taskrow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.taskrow:last-child{border-bottom:0;padding-bottom:0}
+.taskrow .tic{width:36px;height:36px;border-radius:10px;background:var(--bad-bg);color:var(--bad);display:grid;place-items:center;flex:none}
+.taskrow .tic.ok{background:var(--good-bg);color:var(--good)}
+.note{background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:12px}
+/* form */
+label{display:block;font-weight:600;font-size:14px;line-height:20px;margin:18px 0 6px}
+label:first-of-type{margin-top:0}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;transition:border-color .3s var(--ease)}
+textarea{min-height:110px;resize:vertical;line-height:24px}
+input:focus,select:focus,textarea:focus{border-color:var(--green-3);outline:0;box-shadow:0 0 0 3px rgba(47,125,82,.22)}
+.err{color:var(--bad);font-size:14px;line-height:20px;min-height:20px;margin-top:8px;font-weight:600}
+.radio-row{display:flex;flex-wrap:wrap;gap:8px}
+.radio-row label{margin:0;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:14px;min-height:44px}
+.radio-row input{width:auto;min-height:0;accent-color:var(--green-3)}
+#toast{position:fixed;bottom:24px;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--green);color:#fff;border-radius:16px;padding:12px 22px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease);z-index:60;text-align:center}
+#toast.show{opacity:1;transform:none}
+.empty{text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:40px 24px}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+</style>
+
+
+<header class="top">
+  <div class="in">
+    <a href="#/students" aria-label="A to Z mentor dashboard home">
+      <span class="wordmark">A <span>to</span> Z</span>
+      <span class="tag">With U Till Exam · Mentor dashboard</span>
+    </a>
+    <div class="mentor-chip" hidden>
+      <span class="avatar" aria-hidden="true" id="mInit">M</span>
+      <span class="who"><b id="mName">Mentor</b><span id="mMail"></span></span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex:none">
+      <button class="hbtn" id="themeBtn" type="button" aria-label="Switch theme" style="flex:none"></button>
+      <a class="hbtn" href="./" title="Open the student app">Student app</a>
+      <button class="hbtn" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Mentor screens" hidden><div class="in" id="nav">
+    <a data-nav="students" href="#/students" class="on">My students</a>
+    <a data-nav="detail" href="#/student/s1">Student detail</a>
+    <a data-nav="new" href="#/new-task">New task</a>
+  </div></nav>
+</header>
+<main id="main" tabindex="-1"><div class="view"><div class="panel" aria-hidden="true"><div class="skl" style="width:35%"></div><div class="skl" style="width:90%"></div><div class="skl" style="width:80%"></div><div class="skl" style="width:85%"></div><div class="skl" style="width:55%;margin-bottom:0"></div></div></div></main>
+<footer><p class="small">A to Z — With U Till Exam · Mentor dashboard.</p></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var STUDENTS = [];
+var createdTasks = [];
+var TOPICS = [];
+var STATUS = {ontrack:["On track","good"], attention:["Needs attention","warn"], behind:["Behind","bad"]};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function barClass(p){return p<55?"low":p<70?"mid":""}
+function sampleLine(){return ''}
+var toastT=null;
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},3000)}
+function setNav(key){document.querySelectorAll("[data-nav]").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-nav")===key)})}
+function render(html){document.getElementById("main").innerHTML='<div class="view">'+sampleLine()+html+'</div>';window.scrollTo(0,0)}
+
+/* ---------- Screen (a): assigned students ---------- */
+var filter="all";
+function screenStudents(){
+  setNav("students");
+  var list = STUDENTS.filter(function(s){return filter==="all"||s.status===filter});
+  var totalOverdue = STUDENTS.reduce(function(n,s){return n+s.overdue},0);
+  var avgAcc = STUDENTS.length?Math.round(STUDENTS.reduce(function(n,s){return n+s.accuracy},0)/STUDENTS.length):0;
+  var html = '<p class="cap">Mentor dashboard</p><h1 class="h1" style="margin:4px 0 8px">My students</h1>'
+    + '<p class="cap" style="margin-bottom:20px">Your assigned students, with study progress and question accuracy for each one. Tap a student to open the full detail.</p>'
+    + '<div class="stats">'
+    + '<div class="stat"><b>'+STUDENTS.length+'</b><span>Assigned students</span></div>'
+    + '<div class="stat"><b>'+avgAcc+'%</b><span>Average accuracy</span></div>'
+    + '<div class="stat"><b>'+totalOverdue+'</b><span>Overdue tasks in total</span></div>'
+    + '<div class="stat"><b>'+STUDENTS.filter(function(s){return s.status!=="ontrack"}).length+'</b><span>Need attention this week</span></div></div>'
+    + '<div class="filters" role="group" aria-label="Filter students">'
+    + [["all","All"],["ontrack","On track"],["attention","Needs attention"],["behind","Behind"]].map(function(f){return '<button class="fbtn'+(filter===f[0]?" on":"")+'" data-f="'+f[0]+'">'+f[1]+'</button>'}).join("")
+    + '</div>';
+  if(!list.length){ html += '<div class="empty"><h2 class="h3">No students in this group</h2><p class="cap" style="margin-top:8px">Try another filter above.</p></div>'; }
+  html += list.map(function(s){
+    var st = STATUS[s.status];
+    return '<a class="srow" href="#/student/'+s.id+'">'
+      + '<span class="avatar" aria-hidden="true">'+esc(s.initials)+'</span>'
+      + '<span class="grow"><span class="top-line"><span class="h3" style="font-size:16px">'+esc(s.name)+'</span><span class="chip '+st[1]+'">'+st[0]+'</span></span>'
+      + '<span class="cap" style="display:block">'+(s.year?esc(s.year)+' · ':'')+'Last active '+esc(s.lastActive)+'</span>'
+      + '<span class="prow" style="margin-top:10px"><span class="prog" role="progressbar" aria-valuenow="'+s.progress+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progress for '+esc(s.name)+'"><i class="'+barClass(s.progress)+'" style="width:'+s.progress+'%"></i></span><b>'+s.progress+'%</b></span>'
+      + '<span class="metrics"><span>Accuracy <b>'+s.accuracy+'%</b></span><span>Questions answered <b>'+s.answered+'</b></span><span>Overdue <b>'+s.overdue+'</b></span></span>'
+      + '</span></a>';
+  }).join("");
+  render(html);
+  document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){filter=b.getAttribute("data-f");screenStudents()}});
+}
+
+/* ---------- Screen (b): student detail ---------- */
+function screenDetail(id){
+  var s = STUDENTS.filter(function(x){return x.id===id})[0] || STUDENTS[0];
+  setNav("detail");
+  var st = STATUS[s.status];
+  var weak = s.weak.length ? s.weak.map(function(w){
+    return '<div class="weak"><div class="wl"><b>'+esc(w[0])+'</b><span class="chip '+(w[1]<60?"bad":"warn")+'">'+w[1]+'% accuracy</span></div>'
+      + '<div class="prow"><div class="prog"><i class="'+barClass(w[1])+'" style="width:'+w[1]+'%"></i></div><b>'+w[1]+'%</b></div>'
+      + '<p class="small" style="margin-top:6px">Based on '+w[2]+' answered questions</p></div>';
+  }).join("") : '<p class="cap">No weak topics yet. As this student answers more questions, their lowest-accuracy topics will show up here.</p>';
+  var overdue = s.overdueTasks.length ? s.overdueTasks.map(function(t){
+    return '<div class="taskrow"><span class="tic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b style="display:block">'+esc(t[0])+'</b><span class="cap">'+esc(t[1])+'</span></span></div>';
+  }).join("") : '<p class="cap">No overdue tasks. This student is up to date.</p>';
+  var upcoming = s.upcoming.length ? s.upcoming.map(function(t){
+    return '<div class="taskrow"><span class="tic ok"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span><b style="display:block">'+esc(t[0])+'</b><span class="cap">'+esc(t[1])+'</span></span></div>';
+  }).join("") : '<p class="cap">Nothing coming up. Create a task for this student below to set their next step.</p>';
+  var html = '<nav class="crumb" aria-label="Breadcrumb"><a href="#/students">My students</a><span aria-hidden="true">/</span><span aria-current="page">'+esc(s.name)+'</span></nav>'
+    + '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="avatar" style="width:56px;height:56px;border-radius:16px;background:var(--soft);color:var(--green-3);display:grid;place-items:center;font-weight:800;font-size:18px">'+esc(s.initials)+'</span>'
+    + '<div style="flex:1;min-width:200px"><h1 class="h1">'+esc(s.name)+'</h1><p class="cap">'+(s.year?esc(s.year)+' · ':'')+'Last active '+esc(s.lastActive)+'</p></div>'
+    + '<span class="chip '+st[1]+'">'+st[0]+'</span></div>'
+    + '<div class="stats" style="margin-top:20px">'
+    + '<div class="stat"><b>'+s.progress+'%</b><span>Path progress</span></div>'
+    + '<div class="stat"><b>'+s.accuracy+'%</b><span>Question accuracy</span></div>'
+    + '<div class="stat"><b>'+s.answered+'</b><span>Questions answered</span></div>'
+    + '<div class="stat"><b>'+s.overdue+'</b><span>Overdue tasks</span></div></div>'
+    + '<div class="split"><section class="panel" aria-label="Weak topics"><h2 class="h2" style="font-size:20px;margin-bottom:4px">Weak topics</h2><p class="cap">Lowest accuracy first. These are the topics to target in the next plan.</p>'+weak+'</section>'
+    + '<div><section class="panel" aria-label="Overdue tasks"><h2 class="h2" style="font-size:20px;margin-bottom:4px">Overdue tasks</h2>'+overdue+'</section>'
+    + '<section class="panel" aria-label="Coming up"><h2 class="h2" style="font-size:20px;margin-bottom:4px">Coming up</h2>'+upcoming+'</section></div></div>'
+    + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px"><a class="btn" href="#/new-task?student='+s.id+'">Create a task for this student</a><a class="btn quiet" href="#/students">Back to all students</a></div>';
+  render(html);
+}
+
+/* ---------- Screen (c): create task + feedback ---------- */
+function screenNewTask(preselect){
+  setNav("new");
+  var opts = STUDENTS.map(function(s){return '<option value="'+s.id+'"'+(s.id===preselect?" selected":"")+'>'+esc(s.name)+'</option>'}).join("");
+  var created = createdTasks.length ? '<section class="panel" style="margin-top:20px" aria-label="Tasks created in this session"><h2 class="h2" style="font-size:20px;margin-bottom:4px">Created in this session</h2><p class="cap">Tasks sent during this visit.</p>'
+    + createdTasks.map(function(t){return '<div class="taskrow"><span class="tic ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><span><b style="display:block">'+esc(t.title)+'</b><span class="cap">For '+esc(t.studentName)+' · '+esc(t.type)+' · Due '+esc(t.due)+'</span></span></div>'}).join("") + '</section>' : "";
+  var html = '<nav class="crumb" aria-label="Breadcrumb"><a href="#/students">My students</a><span aria-hidden="true">/</span><span aria-current="page">New task &amp; feedback</span></nav>'
+    + '<h1 class="h1">Create a task &amp; leave feedback</h1><p class="cap" style="margin:6px 0 20px">Set one clear task for a student, and add the feedback they will read with it.</p>'
+    + '<section class="panel"><form id="taskForm" novalidate>'
+    + '<label for="fStudent">Student</label><select id="fStudent">'+opts+'</select>'
+    + '<label for="fType">Task type</label><select id="fType"><option>Answer questions</option><option>Practise an OSCE station</option><option>Practise a clinical skill</option><option>Read key points</option><option>Write up a long case</option></select>'
+    + '<label for="fTitle">Task title</label><input id="fTitle" maxlength="90" placeholder="e.g. Answer 10 questions: Hernia">'
+    + '<label for="fTopic">Topic</label><input id="fTopic" list="topicList" maxlength="60" placeholder="e.g. Hernia — types &amp; complications"><datalist id="topicList"></datalist>'
+    + '<label for="fDue">Due date</label><input id="fDue" type="date">'
+    + '<label>Priority</label><div class="radio-row" role="radiogroup" aria-label="Priority">'
+    + '<label><input type="radio" name="prio" value="Normal" checked> Normal</label><label><input type="radio" name="prio" value="High"> High — exam close</label></div>'
+    + '<label for="fNotes">Instructions for the student</label><textarea id="fNotes" maxlength="400" placeholder="What exactly should the student do, and how will they know they are done?"></textarea>'
+    + '<label for="fFeedback">Feedback on recent work</label><textarea id="fFeedback" maxlength="600" placeholder="What went well, what to fix, and the one thing to focus on next."></textarea>'
+    + '<p class="err" id="fErr" role="alert"></p>'
+    + '<button class="btn block" type="submit" style="margin-top:8px">Send task to student</button>'
+    + '<div class="note"><p class="cap">Sending adds the task to the student\u2019s weekly plan right away.</p></div>'
+    + '</form></section>' + created;
+  render(html);
+  document.getElementById("topicList").innerHTML = TOPICS.map(function(t){return '<option value="'+esc(t.name)+'"></option>'}).join("");
+  document.getElementById("taskForm").onsubmit = async function(e){
+    e.preventDefault();
+    var title = document.getElementById("fTitle").value.trim();
+    var due = document.getElementById("fDue").value;
+    var feedback = document.getElementById("fFeedback").value.trim();
+    var notes = document.getElementById("fNotes").value.trim();
+    var err = document.getElementById("fErr");
+    if(title.length < 4){ err.textContent = "Give the task a clear title (at least 4 characters)."; document.getElementById("fTitle").focus(); return; }
+    if(!due){ err.textContent = "Pick a due date so the student can plan the week."; document.getElementById("fDue").focus(); return; }
+    if(feedback.length < 10){ err.textContent = "Add a short feedback note (at least 10 characters) — that is the part the student reads first."; document.getElementById("fFeedback").focus(); return; }
+    err.textContent = "";
+    var sel = document.getElementById("fStudent");
+    var studentName = sel.options[sel.selectedIndex].textContent;
+    var type = document.getElementById("fType").value;
+    var KIND = {"Answer questions":"questions","Practise an OSCE station":"osce","Practise a clinical skill":"skill","Read key points":"reading","Write up a long case":"case"};
+    var tv = document.getElementById("fTopic").value.trim();
+    var tm = TOPICS.filter(function(x){return x.name===tv||x.key===tv})[0];
+    var btn = this.querySelector("button[type=submit]"); btn.disabled = true;
+    var r = await sb.rpc("mentor_create_task",{p_student:sel.value,p_kind:KIND[type],p_title:title,p_topic:tm?tm.key:"",p_priority:document.querySelector("input[name=prio]:checked").value==="High"?"high":"normal",p_due:due,p_instructions:notes||null});
+    if(r.error){ err.textContent = "Could not save: " + r.error.message; btn.disabled = false; return; }
+    await sb.rpc("mentor_add_feedback",{p_student:sel.value,p_body:feedback});
+    createdTasks.unshift({title:title, studentName:studentName, type:type, due:due});
+    await loadData();
+    screenNewTask(sel.value);
+    toast("Task sent to " + studentName);
+  };
+}
+
+/* ---------- routing ---------- */
+function route(){
+  var raw = (location.hash || "#/students").slice(2);
+  var parts = raw.split("?");
+  var seg = parts[0].split("/").filter(Boolean);
+  var params = new URLSearchParams(parts[1] || "");
+  if(seg[0] === "student" && seg[1]) screenDetail(seg[1]);
+  else if(seg[0] === "new-task") screenNewTask(params.get("student") || "s1");
+  else screenStudents();
+}
+window.addEventListener("hashchange", route);
+document.getElementById("logoutBtn").onclick=async function(){try{await window.__sb.auth.signOut()}catch(e){} location.replace("/")};
+var MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+var SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function paintThemeBtn(){var d=document.documentElement.getAttribute("data-theme")==="dark";var b=document.getElementById("themeBtn");b.innerHTML=d?SUN:MOON;b.setAttribute("aria-label",d?"Switch to light theme":"Switch to dark theme")}
+document.getElementById("themeBtn").onclick=function(){var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("atoz_theme",JSON.stringify(t))}catch(e){}paintThemeBtn()};
+paintThemeBtn();
+var sb = supabase.createClient("https://kcmnoqwbgtjiabthrumv.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjbW5vcXdiZ3RqaWFidGhydW12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTgwMzEsImV4cCI6MjExMTg5NDAzMX0.8F817uIXrUnWFDbuOTXe_NnfbLQfsrxJu0bOCUdOiOE");
+window.__sb=sb;
+function relDay(d){if(!d)return "never";var t=Math.floor((Date.now()-new Date(d).getTime())/864e5);return t<=0?"Today":t===1?"Yesterday":t+" days ago"}
+function stStatus(s){var days=s.last_active?Math.floor((Date.now()-new Date(s.last_active).getTime())/864e5):999;
+  if(days>=3||(s.accuracy!=null&&s.accuracy<50))return "behind";
+  if(s.overdue>0||(s.accuracy!=null&&s.accuracy<60))return "attention";return "ontrack"}
+function inits(n){var p=(n||"S").split(/[\s+@._-]+/).filter(Boolean);return (p.slice(0,2).map(function(w){return w[0]}).join("")||"S").toUpperCase()}
+function fmtDue(d){return "Due "+new Date(d+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
+function topicName(k){var t=TOPICS.filter(function(x){return x.key===k})[0];return t?t.name:k}
+async function loadData(){
+  var r = await sb.rpc("mentor_dashboard");
+  if(r.error){document.getElementById("main").innerHTML='<div class="view"><div class="empty"><h2 class="h3">No access</h2><p class="cap" style="margin-top:8px">This page is for mentors only.</p><p style="margin-top:16px"><a class="btn green sm" href="./" style="text-decoration:none">Open the student app</a></p></div></div>';document.querySelector(".nav").style.display="none";document.querySelector(".mentor-chip").style.display="none";return false}
+  var tr = await sb.from("mentor_tasks").select("*");
+  var tasks = tr.error?[]:(tr.data||[]);
+  var today = new Date().toISOString().slice(0,10);
+  STUDENTS = (r.data||[]).map(function(s){
+    var mine = tasks.filter(function(t){return t.student_id===s.id});
+    var od = mine.filter(function(t){return !t.done&&t.due&&t.due<today}).map(function(t){var n=Math.max(1,Math.floor((new Date(today)-new Date(t.due))/864e5));return [t.title,fmtDue(t.due)+" · "+n+" day"+(n===1?"":"s")+" overdue"]});
+    var up = mine.filter(function(t){return !t.done&&(!t.due||t.due>=today)}).map(function(t){return [t.title,t.due?fmtDue(t.due):"No date set"]});
+    return {id:s.id,name:s.name||"Student",initials:inits(s.name),year:"",status:stStatus(s),
+      progress:s.progress==null?0:s.progress,accuracy:s.accuracy==null?0:s.accuracy,answered:s.answered||0,
+      lastActive:relDay(s.last_active),overdue:s.overdue||0,
+      weak:(s.weak||[]).map(function(w){return [topicName(w.topic),w.accuracy,w.n]}),
+      overdueTasks:od,upcoming:up};
+  });
+  return true;
+}
+(async function(){
+  var s = await sb.auth.getSession();
+  if(!s.data.session){location.replace("/#/account");return}
+  var me = s.data.session.user;
+  var pr = await sb.from("profiles").select("role,display_name").eq("id",me.id).single();
+  if(!pr.data||pr.data.role!=="mentor"){document.getElementById("main").innerHTML='<div class="view"><div class="empty"><h2 class="h3">No access</h2><p class="cap" style="margin-top:8px">This page is for mentors only.</p><p style="margin-top:16px"><a class="btn green sm" href="./" style="text-decoration:none">Open the student app</a></p></div></div>';document.querySelector(".nav").style.display="none";document.querySelector(".mentor-chip").style.display="none";return}
+  document.getElementById("mName").textContent = pr.data.display_name||"Mentor";document.querySelector(".nav").hidden=false;document.querySelector(".mentor-chip").hidden=false;
+  document.getElementById("mMail").style.display="none";
+  document.getElementById("mInit").textContent = inits(pr.data.display_name||me.email);
+  var tp = await sb.from("topics").select("key,name").eq("status","published").order("name");
+  TOPICS = tp.error?[]:(tp.data||[]);
+  if(await loadData())route();
+})();
+</script>
+
+
+
+</body></html>
