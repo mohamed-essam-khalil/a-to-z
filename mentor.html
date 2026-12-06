@@ -269,7 +269,7 @@ html {
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex:none">
       <button class="hbtn" id="themeBtn" type="button" aria-label="Switch theme" style="flex:none"></button>
-      <a class="hbtn" href="./" title="Open the student app">Student app</a>
+      <a class="hbtn" href="start.html" title="Open the student app">Student app</a>
       <button class="hbtn" id="logoutBtn" type="button">Log out</button>
     </div>
   </div>
@@ -441,7 +441,7 @@ function fmtDue(d){return "Due "+new Date(d+"T00:00:00").toLocaleDateString("en-
 function topicName(k){var t=TOPICS.filter(function(x){return x.key===k})[0];return t?t.name:k}
 async function loadData(){
   var r = await sb.rpc("mentor_dashboard");
-  if(r.error){document.getElementById("main").innerHTML='<div class="view"><div class="empty"><h2 class="h3">No access</h2><p class="cap" style="margin-top:8px">This page is for mentors only.</p><p style="margin-top:16px"><a class="btn green sm" href="./" style="text-decoration:none">Open the student app</a></p></div></div>';document.querySelector(".nav").style.display="none";document.querySelector(".mentor-chip").style.display="none";return false}
+  if(r.error){document.getElementById("main").innerHTML='<div class="view"><div class="empty"><h2 class="h3">No access</h2><p class="cap" style="margin-top:8px">This page is for mentors only.</p><p style="margin-top:16px"><a class="btn green sm" href="start.html" style="text-decoration:none">Open the student app</a></p></div></div>';document.querySelector(".nav").style.display="none";document.querySelector(".mentor-chip").style.display="none";return false}
   var tr = await sb.from("mentor_tasks").select("*");
   var tasks = tr.error?[]:(tr.data||[]);
   var today = new Date().toISOString().slice(0,10);
@@ -462,7 +462,7 @@ async function loadData(){
   if(!s.data.session){location.replace("/#/account");return}
   var me = s.data.session.user;
   var pr = await sb.from("profiles").select("role,display_name").eq("id",me.id).single();
-  if(!pr.data||pr.data.role!=="mentor"){document.getElementById("main").innerHTML='<div class="view"><div class="empty"><h2 class="h3">No access</h2><p class="cap" style="margin-top:8px">This page is for mentors only.</p><p style="margin-top:16px"><a class="btn green sm" href="./" style="text-decoration:none">Open the student app</a></p></div></div>';document.querySelector(".nav").style.display="none";document.querySelector(".mentor-chip").style.display="none";return}
+  if(!pr.data||pr.data.role!=="mentor"){document.getElementById("main").innerHTML='<div class="view"><div class="empty"><h2 class="h3">No access</h2><p class="cap" style="margin-top:8px">This page is for mentors only.</p><p style="margin-top:16px"><a class="btn green sm" href="start.html" style="text-decoration:none">Open the student app</a></p></div></div>';document.querySelector(".nav").style.display="none";document.querySelector(".mentor-chip").style.display="none";return}
   document.getElementById("mName").textContent = pr.data.display_name||"Mentor";document.querySelector(".nav").hidden=false;document.querySelector(".mentor-chip").hidden=false;
   document.getElementById("mMail").style.display="none";
   document.getElementById("mInit").textContent = inits(pr.data.display_name||me.email);

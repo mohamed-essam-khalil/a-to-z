@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | A to Z</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lobster&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"></head><body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><span class="badge"><span>A<i>&#10148;</i>Z</span></span><span class="wm">A to Z</span></div>
+    <a class="railitem on" href="dashboard.html">Dashboard</a>
+    <a class="railitem" href="start.html#/s">Subjects</a>
+    <a class="railitem" href="start.html#/p">Progress</a>
+    <a class="railitem" href="osce.html">OSCE</a>
+    <div class="railfoot"><span class="av">ME</span><span><span class="slot">REAL: name</span><br><span class="slot">REAL: year</span></span></div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><span class="badge"><span>A<i>&#10148;</i>Z</span></span><span class="ttl">A to Z</span></div>
+    <div class="content">
+      <h1>Your week</h1>
+      <p class="lede">Third year &middot; Term 1</p>
+      <div class="zonea">
+        <div class="zrow">
+          <div class="zlab">This week</div>
+          <div class="zbig"><span class="slot">REAL: n</span> questions <span style="font-size:15px;font-weight:400;color:var(--muted)">and</span> <span class="slot">REAL: n</span> correct</div>
+          <div class="bar"><i style="width:38%"></i></div>
+          <div class="zsub">Target <span class="slot">REAL: weekly target, or delete the bar</span></div>
+        </div>
+        <div class="zrow">
+          <div class="zlab">Weakest</div>
+          <div class="zbig"><span class="slot">REAL: subject</span></div>
+          <div class="zsub"><span class="slot">REAL: %</span> correct over <span class="slot">REAL: n</span> questions <a class="link" href="question.html">Practise</a></div>
+        </div>
+        <div class="zrow" style="padding-bottom:16px">
+          <a class="btn" href="question.html">Continue <span class="slot" style="color:#fff;border-color:rgba(255,255,255,.6)">REAL: chapter</span></a>
+          <div class="btnsub"><span class="slot">REAL: n</span> questions left in this chapter</div>
+        </div>
+      </div>
+      <h2>Subjects</h2>
+      <div class="subs">
+        <div class="sub failing"><div class="n">Pathology</div><div class="s"><span class="slot">REAL: n</span> questions</div>
+          <div class="st"><b>Needs work</b><span><span class="slot">REAL: %</span> over <span class="slot">REAL: n</span></span></div>
+          <div class="track"><i style="width:38%"></i></div></div>
+        <div class="sub"><div class="n">Pharmacology</div><div class="s"><span class="slot">REAL: n</span> questions</div>
+          <div class="st"><span>In progress</span><span><span class="slot">REAL: %</span> over <span class="slot">REAL: n</span></span></div>
+          <div class="track"><i style="width:22%"></i></div></div>
+        <div class="sub"><div class="n">Microbiology</div><div class="s"><span class="slot">REAL: n</span> questions</div>
+          <div class="st"><span>Not started</span><span></span></div>
+          <div class="track"><i style="width:0"></i></div></div>
+        <div class="sub"><div class="n">Parasitology</div><div class="s"><span class="slot">REAL: n</span> questions</div>
+          <div class="st"><span>Not started</span><span></span></div>
+          <div class="track"><i style="width:0"></i></div></div>
+      </div>
+      <div class="note">
+        <div class="who">Note from <span class="slot">REAL: mentor name</span></div>
+        <p><span class="slot">REAL: what the note actually contains</span></p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a class="on" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
+      <a href="start.html#/s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Subjects</a>
+      <a href="start.html#/p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg>Progress</a>
+    </nav>
+  </div>
+</div>
+</body></html>
