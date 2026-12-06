@@ -2089,13 +2089,27 @@ addEventListener("hashchange",()=>{const tst=document.querySelector("#toast");if
       card.setAttribute("data-atoz-reveal","");
       card.style.setProperty("--atoz-reveal-delay",(Math.min(i,5)*60)+"ms");
     });
+    /* progress fills animate once, on first view; under reduced-motion the
+       inline width is left alone so the bar still reads the true value */
+    var REDUCED=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var pio=(!REDUCED&&("IntersectionObserver" in window))?new IntersectionObserver(function(entries,observer){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting)return;
+        entry.target.classList.add("atoz-progress-visible");
+        observer.unobserve(entry.target);
+      });
+    },{threshold:.15}):null;
     function wireProg(root){
+      if(REDUCED)return;
       (root||document).querySelectorAll(".prog > i").forEach(function(el){
         if(el.dataset.atozProgress)return;
         var m=(el.getAttribute("style")||"").match(/width:\s*([0-9.]+)%/);
         if(!m)return;
+        var v=Math.max(0,Math.min(100,parseFloat(m[1])))/100;
         el.setAttribute("data-atoz-progress",m[1]);
+        el.style.setProperty("--atoz-progress-value",String(v));
         el.style.width="100%";
+        if(pio)pio.observe(el);else el.classList.add("atoz-progress-visible");
       });
     }
     wireProg(document);
@@ -2104,4 +2118,4 @@ addEventListener("hashchange",()=>{const tst=document.querySelector("#toast");if
 })();
 </script>
 </body>
-</html>
+        </html>
