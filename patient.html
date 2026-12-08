@@ -1535,7 +1535,7 @@ function deviceSpeak(text, onFail){
 // Device voice first for every case, whenever the phone has an Arabic voice. The server is
 // only the fallback: no Arabic voice on the device, or the device failed to speak. The source
 // is locked on the first line of the session and kept, and the sex never flips mid-session.
-const SERVER_SRC = { male: ["gemini", "pollinations"], female: ["google", "gemini"] };
+const SERVER_SRC = { male: ["gemini", "pollinations", "google"], female: ["google", "gemini", "pollinations"] };
 async function sessionSrc(){
   if(S.ttsSrc) return S.ttsSrc;
   await Promise.race([voicesReady, new Promise(function(r){ setTimeout(r, 900); })]);
@@ -1547,9 +1547,9 @@ async function sessionSrc(){
 async function serverSpeak(text){
   stopDevice();
   const list = isFemaleCase() ? SERVER_SRC.female : SERVER_SRC.male;
-  for(let i=0;i<list.length;i++){
-    try{ await speakServer(text, list[i]); logVoice("اتشغل من السيرفر (" + list[i] + ")"); return true; }
-    catch(e){ logVoice("server " + list[i] + " failed: " + e); }
+  for(const src of list){
+    try{ await speakServer(text, src); logVoice("اتشغل من السيرفر (" + src + ")"); return true; }
+    catch(e){ logVoice("server " + src + " failed, trying next provider: " + e); }
   }
   logVoice("مفيش صوت من السيرفر دلوقتي");
   return false;
@@ -1894,4 +1894,4 @@ $("#uiLang").onclick = function(){ LANG = LANG==="ar" ? "en" : "ar"; applyLang()
 if(location.hash==="#blind"){ $("#blind").click(); }
 </script>
 </body>
-</html>
+                            </html>
