@@ -1535,12 +1535,14 @@ function deviceSpeak(text, onFail){
 // Device voice first for every case, whenever the phone has an Arabic voice. The server is
 // only the fallback: no Arabic voice on the device, or the device failed to speak. The source
 // is locked on the first line of the session and kept, and the sex never flips mid-session.
-const SERVER_SRC = { male: ["gemini", "pollinations", "google"], female: ["google", "gemini", "pollinations"] };
+// The server speaks with Microsoft's Egyptian neural voices (Edge) first: a real Egyptian
+// male or female voice. Gemini, then Google Translate, stay behind it so it never goes silent.
+const SERVER_SRC = { male: ["edge", "gemini", "google"], female: ["edge", "gemini", "google"] };
 async function sessionSrc(){
   if(S.ttsSrc) return S.ttsSrc;
   await Promise.race([voicesReady, new Promise(function(r){ setTimeout(r, 900); })]);
   const v = lockVoice();
-  S.ttsSrc = v ? "device" : (isFemaleCase() ? "google" : "gemini");
+  S.ttsSrc = v ? "device" : "edge";
   logVoice("voice source locked: " + S.ttsSrc + (v ? " | device voice " + v.name + " / " + v.lang : " | no Arabic device voice"));
   return S.ttsSrc;
 }
