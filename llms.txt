@@ -5,6 +5,7 @@
 ## Pages
 
 - [Home](https://mohamed-essam-khalil.github.io/a-to-z/): what the platform is, how a week runs, what you learn with, mentorship, and the WhatsApp contact.
+- [Patient simulator](https://mohamed-essam-khalil.github.io/a-to-z/patient.html): an AI virtual patient for history-taking practice; pick a case, ask questions in Arabic or English, then see the diagnosis and what you covered and missed. Free, no account needed.
 - [Mentor dashboard](https://mohamed-essam-khalil.github.io/a-to-z/mentor.html): for assigned mentors only, marked noindex; not public content.
 
 ## About this site

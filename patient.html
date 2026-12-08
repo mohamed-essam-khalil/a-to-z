@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Patient simulator | A to Z</title>
+<meta name="description" content="Take a history from a virtual patient. Ask anything, in English or Arabic, and the patient answers like a real patient in Egyptian Arabic - then see the diagnosis and what you missed.">
+<link rel="canonical" href="https://mohamed-essam-khalil.github.io/a-to-z/patient.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A to Z">
+<meta property="og:title" content="Patient simulator | A to Z">
+<meta property="og:description" content="Take a history from a virtual patient, then see the diagnosis and what you covered and missed.">
+<meta property="og:url" content="https://mohamed-essam-khalil.github.io/a-to-z/patient.html">
+<meta property="og:image" content="https://mohamed-essam-khalil.github.io/a-to-z/og-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0f2d1e;--green2:#17402b;--green3:#2f7d52;--gold:#f2a413;--gold-h:#e09600;--on-gold:#1a1204;
+  --bg:#f6f7f4;--card:#ffffff;--fg:#10291b;--muted:#5b6b5f;--line:#e3e8e0;--soft:#eef2ec;--bad:#b03a4b;--good:#1e7a47;
+  --ease:cubic-bezier(0.22,1,0.36,1);--font:"Plus Jakarta Sans","Segoe UI",Tahoma,system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;
+  --shadow:0 1px 2px rgba(15,45,30,.06),0 4px 16px rgba(15,45,30,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--font);font-size:16px;line-height:24px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(246,247,244,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.2px}
+.brand svg{width:34px;height:34px;border-radius:10px;flex:none}
+.brand .tag{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.3px}
+.bar .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover{background:var(--green2)}
+.btn.gold{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.btn.quiet{background:transparent}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+h1{font-family:var(--serif);font-size:32px;line-height:38px;margin:22px 0 8px;letter-spacing:-.4px}
+h2{font-family:var(--serif);font-size:22px;line-height:30px;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 18px;max-width:60ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;user-select:none}
+.switch input{width:18px;height:18px;accent-color:var(--green3)}
+.switch span{font-size:14px;font-weight:600}
+.switch small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;line-height:17px}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:640px){.cases{grid-template-columns:1fr}h1{font-size:27px;line-height:33px}}
+.case{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s}
+.case:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,45,30,.10);border-color:#cfe0d4}
+.case b{font-size:15.5px}
+.case .who{color:var(--muted);font-size:13px;line-height:19px}
+.case .dx{font-size:12.5px;font-weight:700;color:var(--good);background:#e8f4ec;border-radius:999px;padding:3px 9px;align-self:flex-start}
+.case .num{font-size:12px;font-weight:700;color:var(--green3);letter-spacing:.6px;text-transform:uppercase}
+.note{font-size:13px;color:var(--muted);line-height:19px}
+</style>
+<style>
+.chatwrap{display:flex;flex-direction:column;min-height:calc(100vh - 62px)}
+.chathead{display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.pill.dx{background:#e8f4ec;border-color:#cfe6d8;color:var(--good)}
+.msgs{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 0 12px}
+.msg{display:flex;gap:9px;max-width:100%}
+.msg .av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--green);color:#fff;font-size:12px;font-weight:800}
+.msg .bub{border-radius:16px;padding:10px 13px;max-width:78%;font-size:15.5px;line-height:24px;box-shadow:0 1px 2px rgba(15,45,30,.05)}
+.msg.p .bub{background:#fff;border:1px solid var(--line);border-top-left-radius:6px}
+.msg.s{justify-content:flex-end}
+.msg.s .bub{background:var(--green);color:#fff;border-top-right-radius:6px}
+.msg.p .bub{font-size:17px;line-height:29px}
+.msg.sys{justify-content:center}
+.msg.sys .bub{background:#fdf3e0;border:1px solid #f3ddb4;color:#6b4a08;font-size:13.5px;max-width:88%;text-align:center}
+.typing{display:inline-flex;gap:4px;align-items:center;padding:6px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#9db3a5;animation:b 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.composer{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,247,244,0),var(--bg) 22%);padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--green2)}
+.chip:hover{border-color:#cfe0d4;background:#fbfdfa}
+.inrow{display:flex;gap:8px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:var(--shadow)}
+.inrow textarea{flex:1;border:0;outline:0;resize:none;min-height:26px;max-height:140px;font:inherit;line-height:24px;background:transparent;padding:6px 0}
+.sendbtn{border:0;background:var(--gold);color:var(--on-gold);border-radius:12px;width:42px;height:42px;display:grid;place-items:center;flex:none}
+.sendbtn:hover{background:var(--gold-h)}
+.debrief{display:grid;gap:14px}
+.dxbox{background:linear-gradient(180deg,#f0f8f2,#ffffff);border:1px solid #cfe6d8;border-radius:18px;padding:18px}
+.dxbox .lbl{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--green3)}
+.dxbox .dx{font-family:var(--serif);font-size:26px;line-height:32px;margin:4px 0 2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+@media(max-width:600px){.bar{gap:8px}.brand{font-size:14px;gap:8px}.brand>span{display:none}.bar .btn.sm{padding:7px 10px;font-size:12.5px}.wrap{padding:0 12px}}
+ul.list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+ul.list li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:21px}
+ul.list li .ic{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;margin-top:1px}
+ul.list li.ok .ic{background:var(--good)}
+ul.list li.no .ic{background:#c8d3cb}
+ul.list li.no{color:var(--muted)}
+.score{display:flex;gap:10px;align-items:center;margin-top:6px}
+.score .bar{flex:1;height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green3),var(--gold));border-radius:999px;transition:width .6s var(--ease)}
+footer{padding:26px 0 40px;color:var(--muted);font-size:12.5px;line-height:19px}
+.micbtn{border:1px solid var(--line);background:#fff;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;flex:none;color:var(--green2)}
+.micbtn:hover{border-color:#cfe0d4;background:#fbfdfa}
+.micbtn.on{background:#fde7e7;border-color:#f2b8b8;color:#a32020;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(163,32,32,.28)}50%{box-shadow:0 0 0 7px rgba(163,32,32,0)}}
+.langsel{border:1px solid var(--line);background:#fff;border-radius:10px;height:42px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--green2)}
+.voicebtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.voicebtn.off{opacity:.6}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="A to Z home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2d1e"/><text x="32" y="41" font-family="Georgia,serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">A<tspan fill="#f2a413">to</tspan>Z</text></svg>
+      <span>Patient simulator<span class="tag">With U till Exam</span></span>
+    </a>
+    <span class="sp"></span>
+    <button class="btn sm quiet" id="uiLang" type="button">English</button>
+    <a class="btn sm quiet" href="./" data-i18n="back">رجوع للموقع</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="setup">
+    <h1 data-i18n="h1">خد تاريخ مرضي من مريض حقيقي.</h1>
+    <p class="lede" data-i18n="lede">اسأل زي ما بتسأل في العنبر. المريض بيرد بالمصري، وبيقولك بس اللي بتسأل عليه، وعمره ما هيقولك التشخيص. لما تخلص، هتشوف التشخيص واللي فاتك.</p>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <label class="switch" for="peek">
+          <input type="checkbox" id="peek">
+          <span id="peekLabel">وريني التشخيص قبل ما أبدأ
+            <small>عشان ترتب أسئلتك. سيبها مقفولة لو عايز الحالة مخفية.</small>
+          </span>
+        </label>
+        <button class="btn gold" id="blind" data-i18n="blind">اختار لي حالة</button>
+      </div>
+      <div class="cases" id="cases"></div>
+      <p class="note" style="margin:14px 0 0" data-i18n="blindNote">الوضع المخفي بيختار حالة عشوائية، فمش هتعرف بتتعامل مع إيه، زي ما بيحصل في الشيفت. وتقدر تشوف التشخيص في الآخر.</p>
+    </div>
+  </section>
+
+  <section id="chatview" class="chatwrap" hidden>
+    <div class="chathead">
+      <span class="pill" id="caseName">Patient</span>
+      <span class="pill dx" id="dxPill" hidden></span>
+      <span style="flex:1"></span>
+      <button class="voicebtn" id="voice" aria-pressed="true" data-i18n="voiceOn">▶ الصوت شغال</button>
+      <button class="btn sm" id="finish" data-i18n="finish">خلّص واظهر التشخيص</button>
+      <button class="btn sm quiet" id="quit" data-i18n="quit">غيّر الحالة</button>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="composer">
+      <div class="chips" id="chips">
+        <button class="chip" data-i18n="chip1">بتشتكي من إيه؟</button>
+        <button class="chip" data-i18n="chip2">الوجع بدأ من امتى؟</button>
+        <button class="chip" data-i18n="chip3">في أعراض تانية؟</button>
+        <button class="chip" data-i18n="chip4">عملت عمليات قبل كده؟</button>
+        <button class="chip" data-i18n="chip5">بتاخد أي دوا؟</button>
+        <button class="chip" data-i18n="chip6">في حد في عيلتك عنده نفس الحاجة؟</button>
+      </div>
+      <div class="inrow">
+        <textarea id="input" rows="1" placeholder="اسأل المريض أي حاجة، بالمصري أو بالإنجليزي" data-i18n-ph="ph" aria-label="Your question"></textarea>
+        <select class="langsel" id="lang" aria-label="Question language">
+          <option value="ar-EG">AR</option>
+          <option value="en-US">EN</option>
+        </select>
+        <button class="micbtn" id="mic" aria-label="Ask by voice" title="Ask by voice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+        </button>
+        <button class="sendbtn" id="send" aria-label="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 8 6 8-16-8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="debrief" hidden>
+    <div class="debrief">
+      <div class="dxbox">
+        <div class="lbl" data-i18n="dx">التشخيص</div>
+        <div class="dx" id="dxName"></div>
+        <div class="note" id="dxWho"></div>
+        <ul class="list" id="whyList" style="margin-top:10px" hidden></ul>
+        <ul class="list" id="negList" style="margin-top:6px" hidden></ul>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="covered">اللي غطيته</h2>
+        <div class="score"><div class="bar"><i id="scoreBar" style="width:0%"></i></div><b id="scoreTxt">0 / 0</b></div>
+        <div class="cols" style="margin-top:12px">
+          <div><b style="font-size:14px;color:var(--good)" data-i18n="asked">اتسأل</b><ul class="list" id="okList"></ul></div>
+          <div><b style="font-size:14px;color:var(--muted)" data-i18n="missed">فاتك</b><ul class="list" id="noList"></ul></div>
+        </div>
+        <div class="note" id="markNote" style="margin-top:12px"></div>
+      </div>
+      <div class="panel" id="perfPanel" hidden>
+        <h2 data-i18n="perf">الأداء</h2>
+        <div class="score"><div class="bar"><i id="perfBar" style="width:0%"></i></div><b id="perfTxt"></b></div>
+        <div class="note" id="perfLevel" style="margin-top:8px"></div>
+        <ul class="list" id="domList" style="margin-top:10px"></ul>
+      </div>
+      <div class="cols">
+        <div class="panel" id="partialPanel" hidden><h2 data-i18n="partial">سألت بس مش كفاية</h2><ul class="list" id="partialList"></ul></div>
+        <div class="panel" id="critPanel" hidden><h2 data-i18n="critical">أسئلة كان لازم تسألها</h2><ul class="list" id="critList"></ul></div>
+      </div>
+      <div class="cols">
+        <div class="panel" id="commPanel" hidden><h2 data-i18n="comm">الكلام والتواصل</h2><ul class="list" id="commList"></ul></div>
+        <div class="panel" id="learnPanel" hidden><h2 data-i18n="learn">نقاط تتعلمها</h2><ul class="list" id="learnList"></ul></div>
+      </div>
+      <div class="panel" id="idealPanel" hidden><h2 data-i18n="ideal">الترتيب المثالي للأسئلة</h2><ul class="list" id="idealList"></ul></div>
+      <div class="cols">
+        <div class="panel" id="notesPanel" hidden><h2 data-i18n="howAsked">سألت إزاي</h2><ul class="list" id="notesList"></ul></div>
+        <div class="panel" id="nextPanel" hidden><h2 data-i18n="nextTime">المرة الجاية</h2><ul class="list" id="nextList"></ul></div>
+      </div>
+      <div class="cols">
+        <div class="panel"><h2 data-i18n="examine">المفروض تكشف إيه</h2><ul class="list" id="examList"></ul></div>
+        <div class="panel"><h2 data-i18n="dontMiss">متغيبش عن بالك</h2><ul class="list" id="flagList"></ul></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="again" data-i18n="again">حالة تانية</button>
+        <button class="btn" id="retry" data-i18n="retry">جرّب الحالة دي تاني</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    A to Z - With U till Exam. The patient is an AI simulation built for history-taking practice, not a real patient and not a diagnosis tool. Answers can be read aloud and questions can be asked by voice. Check everything against your topic pages and your mentor.
+  </footer>
+</main>
+<script>
+const FN = "https://kcmnoqwbgtjiabthrumv.supabase.co/functions/v1/patient";
+const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjbW5vcXdiZ3RqaWFidGhydW12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTgwMzEsImV4cCI6MjExMTg5NDAzMX0.8F817uIXrUnWFDbuOTXe_NnfbLQfsrxJu0bOCUdOiOE";
+
+const CASES = [
+{id:"appendicitis", dx:"Acute appendicitis", st:"شاب متعلم جامعي، مستعجل ومتوتر، بيتكلم بسرعة وبيقول الجملة على بعضها", cc:"وجع في بطني من امبارح، مش قادر أتحرك من الوجع", topic:"Abdominal pain in a young man", who:"Ahmed, 22, male, medical student from Mansoura",
+ brief:`Ahmed, 22, male student. Pain started yesterday evening around the umbilicus, dull and colicky, then moved after a few hours to the right lower abdomen and became constant and sharper. Worse on walking, coughing and movement; he lies still and does not want to move. He feels sick and has no appetite, has not eaten since yesterday. He vomited once yesterday. Low grade fever, feels hot. Bowels opened normally yesterday, no diarrhoea. No urinary symptoms, no dysuria, no haematuria. One similar milder attack 3 months ago that settled on its own. No previous operations, no chronic illness, no regular medicines, no allergies. Father had his appendix removed at 20. Smokes shisha with friends two or three times a week, no alcohol. Lives in a student flat, eats outside often.
+ EXAM: temperature 37.9, pulse 96, BP 118/74. Looks uncomfortable, lies still. Abdomen: tenderness and guarding at McBurney point, rebound tenderness positive, Rovsing positive. Bowel sounds present.`,
+ checklist:[
+  {k:"onset",label:"When the pain started",kw:["when","since","start","امتى","بدأ","من امتى"]},
+  {k:"site",label:"Where the pain is, and whether it moved",kw:["where","site","moved","move","مكان","فين","تحرك","انتقل","نزل"]},
+  {k:"character",label:"What the pain feels like",kw:["feel like","character","sharp","dull","colic","عامل ازاي","شكله","مغص","حارق"]},
+  {k:"severity",label:"How bad it is",kw:["how bad","severity","scale","شدة","قد ايه","بيوجعك قد"]},
+  {k:"agg",label:"What makes it worse or better",kw:["worse","better","aggravat","reliev","بيزيد","بيخف","بيرتاح"]},
+  {k:"vomit",label:"Vomiting and nausea",kw:["vomit","sick","nausea","قيء","استفراغ","بترجع"]},
+  {k:"appetite",label:"Appetite",kw:["appetite","eat","food","شهية","بتاكل","الأكل","أكل"]},
+  {k:"fever",label:"Fever",kw:["fever","temperature","hot","سخونة","حرارة","سخن"]},
+  {k:"bowel",label:"Bowel habit",kw:["bowel","stool","diarr","constipat","تبرز","الحمام","إسهال","امساك"]},
+  {k:"urinary",label:"Urinary symptoms",kw:["urine","urinary","dysuria","بول","تبول","حرقان في البول"]},
+  {k:"past",label:"Past illnesses and operations",kw:["operation","surgery","past","previous","illness","عملية","عمليات","صحتك قبل"]},
+  {k:"drugs",label:"Medicines and allergies",kw:["medicine","drug","medication","allerg","أدوية","دوا","حساسية"]},
+  {k:"family",label:"Family history",kw:["family","father","mother","عيلة","عيلتك","ابوك","امك","الأهل"]},
+  {k:"social",label:"Smoking and social history",kw:["smok","shisha","drink","work","بتشرب","بتدخن","شيشة","شغل"]},
+  {k:"previous",label:"A previous similar attack",kw:["before","previous attack","again","قبل كده","حصل قبل"]}
+ ],
+ exam:["Vitals: temperature, pulse, blood pressure","Inspect and palpate the abdomen, look for guarding","McBurney point tenderness, rebound, Rovsing sign","PR examination if the diagnosis is unclear"],
+ flags:["Generalised peritonitis with a rigid abdomen means perforation","A mass in the right iliac fossa suggests an appendix mass or abscess","In a young woman, exclude pelvic causes before appendicectomy"]}
+,{id:"hernia", dx:"Right indirect inguinal hernia", st:"رجل بسيط من الريف، بطيء في الكلام، بيقول الكلام على راحته وبيسكت شوية", cc:"حاجة نازلة في الناحية اليمين، بتنزل لما أشتغل وتطلع لما أنام", topic:"Groin swelling", who:"Sayed, 45, male, farmer from a village near Tanta",
+ brief:`Sayed, 45, farmer. Noticed a swelling in the right groin 8 months ago, at first only when he lifted sacks or coughed, and it went back when he lay down. Over the last 2 months it comes down more often, reaches the scrotum on the right, and he has to push it back with his hand. It is not painful, only a dragging ache after a long day. He can still work but stopped lifting heavy loads. No vomiting, no abdominal pain, no change in bowel habit, no urinary symptoms. He has had a cough for years, worse in winter, and smokes 20 cigarettes a day for 20 years. No chronic illness, no medicines, no allergies, no previous operations. Father had a hernia operation. Has 4 children.
+ EXAM: healthy looking man, chest with expiratory wheeze. Right groin: soft, reducible swelling 6 x 4 cm descending to the scrotum, with an expansile cough impulse at the deep ring. No tenderness. Both testes normal, no other hernia.`,
+ checklist:[
+  {k:"onset",label:"When he first noticed it",kw:["when","since","start","first notice","امتى","بدأ","لاحظت"]},
+  {k:"site",label:"Where the swelling is and where it goes",kw:["where","site","scrotum","groin","مكان","فين","كيس","الصفن","الخصية"]},
+  {k:"reducible",label:"Whether it goes back, and how",kw:["back","reduce","push","lie down","يرجع","بترجعه","بتزق","تنام"]},
+  {k:"pain",label:"Pain or discomfort",kw:["pain","ache","hurt","وجع","ألم","بيوجع"]},
+  {k:"cough",label:"Cough and straining",kw:["cough","lift","heavy","strain","كحة","بترفع","تقيل"]},
+  {k:"obstruct",label:"Vomiting, colic, obstruction",kw:["vomit","colic","obstruct","قيء","مغص"]},
+  {k:"urinary",label:"Urinary symptoms",kw:["urine","urinary","بول","تبول","حرقان"]},
+  {k:"past",label:"Past operations and illnesses",kw:["operation","surgery","past","previous","عملية","عمليات","مرض"]},
+  {k:"drugs",label:"Medicines and allergies",kw:["medicine","drug","allerg","أدوية","دوا","حساسية"]},
+  {k:"family",label:"Family history of hernia",kw:["family","father","عيلة","ابوك","الأهل"]},
+  {k:"social",label:"Smoking and work",kw:["smok","work","job","بتدخن","شغل","شغلك"]},
+  {k:"chronic",label:"Chronic cough or straining",kw:["chronic","asthma","prostat","constipat","كحة مزمنة","ربو","بروستاتا"]}
+ ],
+ exam:["Stand the patient up, inspect both groins, then ask him to cough","Palpate the deep ring and test for an expansile cough impulse","Check whether the swelling reaches the scrotum and whether it is reducible","Examine both testes and the other groin for a second hernia"],
+ flags:["An irreducible, tender hernia is incarcerated or strangulated, an emergency","Treat a chronic cough or prostatic symptoms before repair","Femoral hernia is more dangerous and easy to miss"]}
+,{id:"fissure", dx:"Acute anal fissure", st:"بنت متعلمة جامعية، محتشمة ومحرجة من الموضوع، بترد بتحفظ وبصوت واطي", cc:"وجع سكينة لما أروح الحمام، ودم على الورق", topic:"Pain when passing stool", who:"Nour, 26, female, pharmacist from Cairo",
+ brief:`Nour, 26, pharmacist, married, no children. For 3 weeks she has had a sharp, cutting pain on passing stool, like a razor, worst during defaecation and lasting 1 to 2 hours afterwards. A few drops of bright red blood on the toilet paper and on the stool surface, not mixed in. Her stools are hard and she goes every 3 or 4 days, and she has been holding it back because of the pain, which makes it worse. No fever, no weight loss, no discharge or swelling, no abdominal pain. Diet low in fibre, drinks little water, long hours standing at work. No chronic illness, no medicines, no allergies, not pregnant. No family history of bowel disease. She is embarrassed and has not told anyone before.
+ EXAM: abdomen soft, not tender. Perianal inspection: a superficial linear tear at the posterior midline with a small skin tag. PR examination very painful, done gently, no mass felt.`,
+ checklist:[
+  {k:"onset",label:"When it started",kw:["when","since","start","امتى","بدأ","من امتى"]},
+  {k:"pain",label:"The pain: when and how long",kw:["pain","hurt","razor","sharp","وجع","ألم","بيوجع","سكينة"]},
+  {k:"bleed",label:"Bleeding: colour and amount",kw:["blood","bleed","دم","بتنزف","نزيف"]},
+  {k:"relation",label:"Relation to defaecation",kw:["stool","toilet","defaecat","after","تبرز","الحمام","بعد ما"]},
+  {k:"bowel",label:"Bowel habit and stool consistency",kw:["bowel","stool","constipat","hard","امساك","قوام","ناشف"]},
+  {k:"holding",label:"Holding back stool because of pain",kw:["hold","avoid","afraid","بتمسك","بتخاف","بتتجنب"]},
+  {k:"discharge",label:"Discharge, swelling, mass",kw:["discharge","swelling","mass","lump","افرازات","ورم","كتلة"]},
+  {k:"systemic",label:"Fever and weight loss",kw:["fever","weight","سخونة","وزن","نحافة"]},
+  {k:"diet",label:"Diet, water, fibre",kw:["diet","water","fibre","fiber","أكل","مياه","الياف","خضار"]},
+  {k:"past",label:"Past illnesses and operations",kw:["operation","surgery","illness","عملية","مرض"]},
+  {k:"drugs",label:"Medicines and allergies",kw:["medicine","drug","allerg","أدوية","دوا","حساسية"]},
+  {k:"family",label:"Family history of bowel disease",kw:["family","father","mother","عيلة","الأهل","ابوك"]},
+  {k:"redflag",label:"Weight loss, change of habit, family cancer",kw:["weight","habit","cancer","نزول وزن","تغير","سرطان"]}
+ ],
+ exam:["Inspect the perianal area, spread the buttocks gently, look at the posterior midline","Gently do a PR examination: tone, tenderness, mass","Look for a sentinel tag or a skin tag","Exclude a fistula, abscess or prolapse"],
+ flags:["A fissure away from the midline, or several fissures, suggests Crohn's disease, TB or malignancy","A fissure lasting over 6 weeks may need botulinum toxin or sphincterotomy","Exclude colorectal cancer in older patients with bleeding"]}
+,{id:"piles", dx:"Third degree haemorrhoids", st:"سواق بسيط من حي شعبي، بيشتكي كتير وبيسهب في الحكي شوية", cc:"دم بعد الحمام وحاجة بتطلع لي برة", topic:"Bleeding per rectum", who:"Mahmoud, 38, male, taxi driver from Giza",
+ brief:`Mahmoud, 38, taxi driver, married with 3 children. For about a year he has had bright red bleeding after passing stool, dripping into the pan, separate from the stool. For the last 4 months something comes out of the anus during defaecation, a soft lump he has to push back with his finger. Itching and soiling of his underwear. The pain is a dull ache, not severe, worse after a long shift sitting. Bowels open every 2 days, hard stool. No weight loss, no fever, no change in the shape of the stool, no mucus. He sits for 10 hours a day, eats a lot of bread and tea, little water or vegetables. No chronic illness, no medicines, no allergies, no previous operations. No family history of bowel disease.
+ EXAM: abdomen soft. Perianal: skin tags, no fissure, no fistula. PR: soft reducible swellings at 3, 7 and 11 o'clock, prolapsing on straining, grade 3. No mass above.`,
+ checklist:[
+  {k:"onset",label:"When it started",kw:["when","since","start","امتى","بدأ","من امتى"]},
+  {k:"bleed",label:"Bleeding: colour, amount, relation to stool",kw:["blood","bleed","دم","نزيف","بتنزف"]},
+  {k:"prolapse",label:"Something coming down",kw:["come out","prolapse","push back","لحم","بتطلع","برجعها","نازل"]},
+  {k:"pain",label:"Pain",kw:["pain","ache","وجع","ألم","بيوجع"]},
+  {k:"discharge",label:"Discharge, itching, soiling",kw:["discharge","itch","soiling","افرازات","هرش","بلل"]},
+  {k:"bowel",label:"Bowel habit and stool",kw:["bowel","stool","constipat","امساك","تبرز","الحمام"]},
+  {k:"weight",label:"Weight loss",kw:["weight","وزن","نحافة","نزلت"]},
+  {k:"habit",label:"Change in bowel habit or stool shape",kw:["change","shape","narrow","تغير","قوام","رفيع"]},
+  {k:"past",label:"Past illnesses and operations",kw:["operation","surgery","illness","عملية","مرض"]},
+  {k:"drugs",label:"Medicines and allergies",kw:["medicine","drug","allerg","أدوية","دوا","حساسية"]},
+  {k:"family",label:"Family history",kw:["family","father","عيلة","الأهل"]},
+  {k:"social",label:"Work, sitting, diet",kw:["work","sit","diet","شغل","قعاد","أكل"]}
+ ],
+ exam:["Inspect the perianal area for tags, prolapse and skin changes","Ask him to strain and see whether the piles prolapse, then grade them","PR examination for a mass above the piles","Check for anaemia: pallor, pulse"],
+ flags:["Bleeding with weight loss or a change of bowel habit needs a colonoscopy","Grade 3, grade 4 and thrombosed piles need surgical assessment","Piles do not change stool shape, look for cancer if they do"]}
+,{id:"cholecystitis", dx:"Acute cholecystitis", st:"ست بيت دافية في الكلام، بتستطرد عن عيالها والطبخ", cc:"وجع شديد في الناحية اليمين فوق من امبارح بالليل، ومش بيروح", topic:"Right upper abdominal pain", who:"Fatma, 42, female, housewife from Mansoura",
+ brief:`Fatma, 42, housewife, 4 children. Severe pain in the right upper abdomen since last night, started 2 hours after a heavy fatty meal of mahshi and fried food. The pain is constant and gripping and goes to the right shoulder blade. She feels sick and vomited twice. She has had 3 or 4 similar attacks in the last year, each one after fatty food, lasting a few hours and going away on its own, but this one has not gone. Feverish and shivering. She has not noticed jaundice, urine normal, stools normal colour. No heartburn, no relation to effort. Last child 6 years ago. No chronic illness, no regular medicines, no allergies. Her mother had gallstones and an operation. Her weight has been rising for years.
+ EXAM: temperature 38.2, pulse 100, BP 130/80. Lies still. Abdomen: marked tenderness and guarding in the right hypochondrium, Murphy sign positive, no mass felt. Bowel sounds present.`,
+ checklist:[
+  {k:"onset",label:"When it started and the relation to food",kw:["when","since","start","food","meal","امتى","بدأ","أكل","بعد الأكل"]},
+  {k:"site",label:"Where the pain is and whether it radiates",kw:["where","radiat","shoulder","back","مكان","فين","بتروح","الكتف","الظهر"]},
+  {k:"character",label:"What the pain feels like",kw:["feel like","character","constant","colic","عامل ازاي","مستمر","مغص"]},
+  {k:"severity",label:"How bad it is",kw:["how bad","severity","شدة","قد ايه"]},
+  {k:"previous",label:"Previous similar attacks",kw:["before","previous","again","قبل كده","حصل قبل"]},
+  {k:"vomit",label:"Vomiting and nausea",kw:["vomit","sick","nausea","قيء","استفراغ","بترجع"]},
+  {k:"fever",label:"Fever and rigors",kw:["fever","rigor","shiver","سخونة","حرارة","رعشة"]},
+  {k:"jaundice",label:"Jaundice, urine and stool colour",kw:["jaundice","yellow","urine","stool colour","صفار","اصفرار","لون البول","لون البراز"]},
+  {k:"cardiac",label:"Any relation to effort or the heart",kw:["effort","walk","heart","مجهود","قلب","المشي"]},
+  {k:"past",label:"Past illnesses and operations",kw:["operation","surgery","illness","عملية","مرض"]},
+  {k:"drugs",label:"Medicines and allergies",kw:["medicine","drug","allerg","أدوية","دوا","حساسية"]},
+  {k:"family",label:"Family history of gallstones",kw:["family","mother","عيلة","امك","الأهل"]},
+  {k:"risk",label:"Weight, pregnancies, diet",kw:["weight","pregnan","children","diet","وزن","حمل","عيال"]}
+ ],
+ exam:["Vitals, temperature, look for jaundice","Murphy sign and right hypochondrial tenderness","Look for a palpable gallbladder mass","Check the urine for dark colour and the stool for pale colour"],
+ flags:["Fever with jaundice and right upper quadrant pain (Charcot's triad) means cholangitis, an emergency","A palpable mass may be a mucocele or an empyema","Consider a heart attack in an older patient with upper abdominal pain"]}
+,{id:"goitre", dx:"Multinodular goitre (euthyroid)", st:"مدرسة متعلمة، مرتبة في كلامها، قلوقة شوية على صوتها", cc:"ورم في رقبتي بقاله سنتين وبيكبر", topic:"Neck swelling", who:"Hoda, 35, female, teacher from Alexandria",
+ brief:`Hoda, 35, teacher, married, 2 children. A swelling in the front of the neck for 2 years, slowly increasing, more visible when she swallows. She feels a lump when she wears a tight collar, and her voice has become slightly hoarse in the last month. No pain, no difficulty in breathing or swallowing, no choking at night. She feels well, weight stable, appetite normal, no palpitations, no sweating, no tremor, not feeling hot or cold, bowels normal, periods regular. Her mother had a similar swelling. She lives near the coast, eats normal salt, takes no medicines, no allergies, no previous operations.
+ EXAM: a soft to firm, nodular, mobile swelling in the front of the neck, moving on swallowing, not moving on tongue protrusion, no thrills or bruits, no palpable lymph nodes. Pulse 78 regular, no tremor, no eye signs, hands warm and dry.`,
+ checklist:[
+  {k:"onset",label:"When she noticed it and how it grew",kw:["when","since","start","grow","امتى","بدأ","كبر","زاد"]},
+  {k:"site",label:"Where it is and how it moves",kw:["where","move","swallow","neck","مكان","فين","بتتحرك","الرقبة","البلع"]},
+  {k:"pain",label:"Pain or tenderness",kw:["pain","tender","وجع","ألم","بيوجع"]},
+  {k:"pressure",label:"Pressure symptoms: breathing, swallowing, voice",kw:["breath","swallow","voice","hoarse","نفس","بلع","صوت","بحة"]},
+  {k:"thyrotoxic",label:"Symptoms of an overactive thyroid",kw:["palpitation","sweat","tremor","weight loss","hot","خفقان","عرق","رجفة","نحافة","حر"]},
+  {k:"hypo",label:"Symptoms of an underactive thyroid",kw:["cold","tired","weight gain","constipat","برد","تعب","وزن زاد","امساك"]},
+  {k:"drugs",label:"Drugs, especially thyroid medicine",kw:["medicine","thyrox","carbimazole","أدوية","دوا","ثيروكس"]},
+  {k:"iodine",label:"Iodine, salt and radiation exposure",kw:["iodine","salt","radiation","iodised","يود","ملح","اشعاع"]},
+  {k:"family",label:"Family history of goitre or thyroid disease",kw:["family","mother","عيلة","امك","الأهل"]},
+  {k:"past",label:"Past illnesses and operations",kw:["operation","surgery","illness","عملية","مرض"]},
+  {k:"social",label:"Home area and diet",kw:["live","area","diet","ساكنة","منطقة","أكل"]}
+ ],
+ exam:["Inspect the neck from the front and side, ask her to swallow and to put out her tongue","Palpate each lobe and the isthmus, feel for nodules, thrills and lymph nodes","Percuss the upper border of the swelling and listen for a bruit","Look for signs of thyroid status: pulse, tremor, eyes, skin, reflexes"],
+ flags:["Hoarseness of voice suggests recurrent laryngeal nerve involvement","A hard fixed swelling with lymph nodes suggests malignancy","Retrosternal extension can compress the trachea"]}
+,{id:"breast", dx:"Carcinoma of the right breast", st:"ست كبيرة خايفة، بترد بصعوبة وبتحاول تخبي القلق", cc:"لقيت كتلة في صدري من 3 شهور وهي بتكبر", topic:"Breast lump", who:"Azza, 52, female, housewife from Zagazig",
+ brief:`Azza, 52, housewife, 3 children, last child 18 years ago, menopause 2 years ago. She felt a lump in the upper outer part of the right breast 3 months ago while washing, painless and hard, and it has grown. The skin over it has started to look dimpled, like an orange peel. The nipple has become drawn in during the last month. No discharge, no bleeding, no pain. No fever, no weight loss, appetite normal. She has not told her family and delayed coming because she was afraid. No previous breast disease, no operations, no medicines, no allergies, no hormone treatment. Her aunt had breast cancer. She breastfed all 3 children, first child at 22.
+ EXAM: right breast: a hard, irregular, 3 cm mass in the upper outer quadrant, fixed to skin, skin dimpling and peau d'orange, nipple retracted. A firm mobile lymph node in the right axilla. Left breast normal.`,
+ checklist:[
+  {k:"onset",label:"When she found the lump and how it changed",kw:["when","since","found","grow","امتى","لقيت","كبر","زاد"]},
+  {k:"site",label:"Where the lump is and its size",kw:["where","size","quadrant","upper","مكان","فين","حجم"]},
+  {k:"pain",label:"Pain or discharge",kw:["pain","discharge","nipple","وجع","ألم","افرازات","الحلمة"]},
+  {k:"skin",label:"Skin and nipple changes",kw:["skin","dimple","orange","retract","جلد","تنقير","قشرة برتقال","الحلمة داخلة"]},
+  {k:"relation",label:"Relation to periods or menopause",kw:["period","menopaus","cycle","دورة","سن اليأس"]},
+  {k:"systemic",label:"Weight loss, fever, appetite",kw:["weight","fever","appetite","وزن","سخونة","شهية"]},
+  {k:"past",label:"Previous breast disease and operations",kw:["previous","operation","breast disease","قبل","عملية","مرض في الصدر"]},
+  {k:"drugs",label:"Medicines and hormones",kw:["medicine","hormone","pill","أدوية","هرمون","حبوب"]},
+  {k:"family",label:"Family history of breast or ovarian cancer",kw:["family","aunt","mother","sister","عيلة","خالتي","امي","أختي","سرطان"]},
+  {k:"risk",label:"Reproductive history: children, breastfeeding, age",kw:["children","breastfeed","age","عيال","رضاعة","سن"]},
+  {k:"axilla",label:"Lumps in the armpit",kw:["armpit","axilla","ابط","تحت الإبط"]}
+ ],
+ exam:["Inspect both breasts with the arms up and down, look for dimpling, peau d'orange and nipple changes","Palpate all four quadrants with the flat of the hand, then the axilla and supraclavicular fossa","Examine the other breast and both axillae","Ask about bone pain or chest symptoms that could mean spread"],
+ flags:["A hard, fixed, painless lump in a woman over 50 is cancer until proven otherwise","Peau d'orange and nipple retraction are late local signs","Axillary nodes change staging and management"]}
+,{id:"renal", dx:"Right ureteric colic (stone)", st:"شاب متعلم شغال في مكتب، متضايق ومش قادر يقعد مكانه", cc:"وجع في جنبي اليمين نازل على تحت، مش قادر أقعد مكاني", topic:"Loin pain", who:"Karim, 30, male, accountant from Cairo",
+ brief:`Karim, 30, accountant, unmarried. Sudden severe pain in the right loin since 3 hours ago, radiating down to the right groin and testis. It comes in waves, very severe, and he cannot sit still, he keeps walking and writhing. He feels sick and vomited once. He passed a small amount of blood-stained urine this morning and feels a burning sensation when passing urine. Frequency and urgency, no fever, no shivering. No previous similar attack, no stones before. Drinks very little water at work, eats a lot of meat and salty food, drinks 3 cups of strong tea a day, no alcohol, smokes 10 cigarettes a day. No chronic illness, no medicines, no allergies, no operations. No family history of stones.
+ EXAM: temperature 37.1, pulse 100, BP 140/85, in pain. Abdomen soft, mild tenderness in the right loin with costovertebral angle tenderness, no guarding. Urine dipstick: blood positive, no nitrites or leucocytes.`,
+ checklist:[
+  {k:"onset",label:"How the pain started",kw:["when","start","sudden","امتى","بدأ","فجأة"]},
+  {k:"site",label:"Where the pain is and where it goes",kw:["where","radiat","groin","testis","مكان","فين","بتروح","الناحية","الخصية"]},
+  {k:"character",label:"Whether it comes in waves",kw:["wave","colic","come and go","موجة","مغص","بتروح وتيجي"]},
+  {k:"severity",label:"How bad it is",kw:["how bad","severity","شدة","قد ايه"]},
+  {k:"urine",label:"Urine: blood, burning, frequency",kw:["urine","blood","burn","frequen","بول","دم","حرقان","تبول"]},
+  {k:"fever",label:"Fever and rigors",kw:["fever","rigor","سخونة","رعشة","حرارة"]},
+  {k:"vomit",label:"Nausea and vomiting",kw:["vomit","sick","قيء","استفراغ","مغص"]},
+  {k:"previous",label:"Previous stones or similar attacks",kw:["before","previous","stone","قبل","حصوة"]},
+  {k:"past",label:"Past illnesses and operations",kw:["operation","surgery","illness","عملية","مرض"]},
+  {k:"drugs",label:"Medicines and allergies",kw:["medicine","drug","allerg","أدوية","دوا","حساسية"]},
+  {k:"family",label:"Family history of stones",kw:["family","father","عيلة","الأهل","ابوك"]},
+  {k:"social",label:"Water intake, diet, smoking",kw:["water","drink","diet","smok","مياه","بشرب","أكل","بتدخن"]}
+ ],
+ exam:["Vitals and temperature: fever with obstruction is an emergency","Palpate the abdomen and both loins, test costovertebral angle tenderness","Urine dipstick for blood, nitrites and leucocytes","Examine the testes to exclude torsion or epididymo-orchitis"],
+ flags:["Fever with obstruction and pus in the urine means an infected obstructed system, urgent drainage","Anuria with colic suggests obstruction of a single kidney","A pulsatile abdominal mass in an older patient could be an aortic aneurysm"]}
+];
+
+const T = {
+  ar: {
+    back:"رجوع للموقع", h1:"خد تاريخ مرضي من مريض حقيقي.",
+    lede:"اسأل زي ما بتسأل في العنبر. المريض بيرد بالمصري، وبيقولك بس اللي بتسأل عليه، وعمره ما هيقولك التشخيص. لما تخلص، هتشوف التشخيص واللي فاتك.",
+    peekLabel:"وريني التشخيص قبل ما أبدأ",
+    peekSmall:"عشان ترتب أسئلتك. سيبها مقفولة لو عايز الحالة مخفية.",
+    blind:"اختار لي حالة",
+    blindNote:"الوضع المخفي بيختار حالة عشوائية، فمش هتعرف بتتعامل مع إيه، زي ما بيحصل في الشيفت. وتقدر تشوف التشخيص في الآخر.",
+    voiceOn:"\u25b6 الصوت شغال", voiceOff:"\u25b6 الصوت مقفول",
+    finish:"خلّص واظهر التشخيص", quit:"غيّر الحالة",
+    chip1:"بتشتكي من إيه؟", chip2:"الوجع بدأ من امتى؟", chip3:"في أعراض تانية؟",
+    chip4:"عملت عمليات قبل كده؟", chip5:"بتاخد أي دوا؟", chip6:"في حد في عيلتك عنده نفس الحاجة؟",
+    ph:"اسأل المريض أي حاجة، بالمصري أو بالإنجليزي",
+    dx:"التشخيص", covered:"اللي غطيته", asked:"اتسأل", missed:"فاتك",
+    howAsked:"سألت إزاي", nextTime:"المرة الجاية", examine:"المفروض تكشف إيه", dontMiss:"متغيبش عن بالك",
+    again:"حالة تانية", retry:"جرّب الحالة دي تاني",
+    caseN:"حالة", hidden:"مريض مخفي", hiddenNote:"مش هتعرف الحالة غير لما تخلص.",
+    marking:"بيمتحن أسئلتك...", marked:"التصحيح من الممتحن على اللي سألته فعلاً.",
+    fallback:"الممتحن مش متاح دلوقتي، فالعلامات دي من مطابقة الكلمات. قريبة، بس سؤال بصيغة تانية ممكن يفوته.",
+    intro1:"أنت بتتكلم مع ", intro2:". اسأل بالمصري أو بالإنجليزي؛ المريض بيرد بالمصري. لو طلبت تكشف، النتايج بتظهر بالإنجليزي. المريض عمره ما هيقولك التشخيص.",
+    hiddenWho:"مريض حالته مخفية",
+    err:"المريض مش قادر يرد دلوقتي. جرّب تاني بعد لحظة.",
+    errNet:"المريض مش قادر يرد دلوقتي. اتأكد من النت وجرّب تاني.",
+    voiceNo:"إدخال الصوت مش متاح في المتصفح ده. اكتب سؤالك.",
+    empty:"مفيش حاجة هنا.",
+    perf:"الأداء", partial:"سألت بس مش كفاية", critical:"أسئلة كان لازم تسألها", comm:"الكلام والتواصل",
+    learn:"نقاط تتعلمها", ideal:"الترتيب المثالي للأسئلة", scoreNote:"(تقييم تدريبي مش درجة رسمية)",
+    missingShort:"اللي ناقص", betterShort:"اسأل كده",
+    listening:"بيسمع... اضغط المايك تاني لما تخلص كلامك",
+    transcribing:"بيفرّغ اللي قلته...",
+    sttFail:"مش قادر أسمع التسجيل. جرّب تاني أو اكتب سؤالك.",
+    micBlocked:"الميكروفون مقفول للصفحة دي. افتحه من إعدادات المتصفح أو اكتب سؤالك.",
+    noSpeech:"مسمعتش حاجة. اضغط المايك وجرّب تاني."
+  },
+  en: {
+    back:"Back to the site", h1:"Take a history from a real patient.",
+    lede:"Ask anything you would ask in the ward. The patient answers in Egyptian Arabic, tells you only what you ask, and never gives you the diagnosis. When you finish, you see the diagnosis and what you missed.",
+    peekLabel:"Show me the diagnosis before I start",
+    peekSmall:"For planning your questions. Leave it off to keep the case hidden.",
+    blind:"Pick a case for me",
+    blindNote:"Blind mode picks a case at random, so you do not know what you are dealing with, the way it happens on call. You can still ask for the diagnosis at the end.",
+    voiceOn:"\u25b6 Voice on", voiceOff:"\u25b6 Voice off",
+    finish:"Finish and reveal", quit:"Change case",
+    chip1:"What brought you in?", chip2:"When did it start?", chip3:"Any other symptoms?",
+    chip4:"Any past illnesses or operations?", chip5:"Do you take any medicines?", chip6:"Does anyone in your family have the same?",
+    ph:"Ask the patient anything, in English or Arabic",
+    dx:"The diagnosis", covered:"What you covered", asked:"Asked", missed:"Missed",
+    howAsked:"How you asked", nextTime:"Next time", examine:"What you should examine", dontMiss:"Do not miss",
+    again:"Another case", retry:"Try this case again",
+    caseN:"Case", hidden:"Hidden patient", hiddenNote:"You will not know the case until you finish.",
+    marking:"Marking your questions\u2026", marked:"Marked by the examiner from what you actually asked.",
+    fallback:"The examiner could not be reached just now, so these marks come from keyword matching. They are close, but a question worded differently from the list can be missed.",
+    intro1:"You are talking to ", intro2:". Ask in English or Arabic; the patient answers in Egyptian Arabic. Ask to examine and the findings appear in English. The patient never tells you the diagnosis.",
+    hiddenWho:"a patient whose case is hidden",
+    err:"The patient could not answer just now. Try again in a moment.",
+    errNet:"The patient could not answer just now. Check your connection and try again.",
+    voiceNo:"Voice input is not available in this browser. Type your question instead.",
+    empty:"Nothing here.",
+    perf:"Performance", partial:"Asked but not fully", critical:"Questions you should have asked", comm:"Communication",
+    learn:"Learning points", ideal:"Ideal question order", scoreNote:"(a training assessment, not an official grade)",
+    missingShort:"missing", betterShort:"ask like this",
+    listening:"Listening... tap the mic again when you finish",
+    transcribing:"Transcribing...",
+    sttFail:"I could not hear that recording. Try again or type your question.",
+    micBlocked:"The microphone is blocked for this page. Allow it in the browser, or type your question.",
+    noSpeech:"I did not hear anything. Tap the microphone and try again."
+  }
+};
+let LANG = "ar";
+function t(k){ return (T[LANG] && T[LANG][k]) || (T.en[k] || k); }
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(function(n){ n.textContent = t(n.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(n){ n.placeholder = t(n.getAttribute("data-i18n-ph")); });
+  var pl = $("#peekLabel");
+  if(pl) pl.innerHTML = t("peekLabel") + "<small>" + t("peekSmall") + "</small>";
+  var v = $("#voice");
+  if(v) v.textContent = v.getAttribute("aria-pressed")==="true" ? t("voiceOn") : t("voiceOff");
+  $("#uiLang").textContent = LANG==="ar" ? "English" : "عربي";
+  var ls = $("#lang"); if(ls) ls.value = LANG==="ar" ? "ar-EG" : "en-US";
+  renderCases();
+}
+
+const S = {c:null, msgs:[], covered:new Set(), busy:false, blind:false};
+const $ = (s)=>document.querySelector(s);
+const el = (t,c,txt)=>{const n=document.createElement(t); if(c)n.className=c; if(txt!=null)n.textContent=txt; return n;};
+
+function show(which){
+  $("#setup").hidden = which!=="setup";
+  $("#chatview").hidden = which!=="chat";
+  $("#debrief").hidden = which!=="debrief";
+  window.scrollTo(0,0);
+}
+
+function renderCases(){
+  const box = $("#cases"); box.innerHTML="";
+  CASES.forEach((c,i)=>{
+    const b = el("button","case");
+    b.innerHTML = '<span class="num">'+t("caseN")+' '+(i+1)+'</span>'
+      + '<b>'+ (S.blind ? t("hidden") : c.topic) +'</b>'
+      + '<span class="who">'+ (S.blind ? t("hiddenNote") : c.who) +'</span>'
+      + ((!S.blind && $("#peek").checked) ? '<span class="dx">'+c.dx+'</span>' : "");
+    b.onclick = ()=>start(c);
+    box.appendChild(b);
+  });
+}
+
+function start(c){
+  S.c=c; S.msgs=[]; S.covered=new Set(); S.busy=false;
+  $("#msgs").innerHTML="";
+  $("#caseName").textContent = S.blind ? "Hidden patient" : c.who.split(",").slice(0,2).join(",");
+  const pill = $("#dxPill");
+  if(!S.blind && $("#peek").checked){ pill.textContent = c.dx; pill.hidden=false; } else { pill.hidden=true; }
+  show("chat");
+  sysMsg(t("intro1") + (S.blind ? t("hiddenWho") : c.who.split(",")[0]) + t("intro2"));
+  $("#input").focus();
+  openPatient(c);
+}
+
+$("#peek").addEventListener("change", renderCases);
+$("#blind").onclick = ()=>{ S.blind=true; renderCases(); start(CASES[Math.floor(Math.random()*CASES.length)]); };
+$("#quit").onclick = ()=>{ S.blind=false; $("#peek").checked=false; renderCases(); show("setup"); };
+$("#again").onclick = ()=>{ S.blind=false; $("#peek").checked=false; renderCases(); show("setup"); };
+$("#retry").onclick = ()=>{ const c=S.c; S.blind=false; $("#peek").checked=false; renderCases(); start(c); };
+
+function bubble(role, text){
+  const row = el("div","msg "+role);
+  if(role==="p"){
+    row.appendChild(el("div","av", S.c && S.c.who ? S.c.who.trim()[0] : "P"));
+  }
+  const b = el("div","bub", text);
+  if(role==="p"){
+    b.setAttribute("dir","auto"); b.style.textAlign="start";
+    const sp = el("button","speakbtn","\ud83d\udd0a اسمع");
+    sp.type = "button";
+    sp.style.cssText = "display:block;margin-top:6px;font-size:12px;padding:2px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);background:transparent;cursor:pointer";
+    sp.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); primeVoice(); playReply(text, true); };
+    b.appendChild(sp);
+  }
+  row.appendChild(b);
+  $("#msgs").appendChild(row);
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+  return row;
+}
+function sysMsg(t){ const r=el("div","msg sys"); r.appendChild(el("div","bub",t)); $("#msgs").appendChild(r); }
+
+function typing(on){
+  let t = document.getElementById("typing");
+  if(on && !t){
+    t = el("div","msg p"); t.id="typing";
+    t.appendChild(el("div","av", S.c && S.c.who ? S.c.who.trim()[0] : "P"));
+    const b = el("div","bub"); b.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    t.appendChild(b); $("#msgs").appendChild(t);
+    window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+  }
+  if(!on && t) t.remove();
+}
+
+// Case blocks written by Mohamed, used verbatim as the model's CASE DATA.
+const TPL = {
+  appendicitis: `== IDENTITY (REQUIRED) ==
+NAME: Ahmed [T1]
+AGE / SEX: 22 سنة، ذكر [T1]
+JOB / EDUCATION: طالب طب، جامعة [T1]
+GOVERNORATE / DIALECT: المنصورة — Delta [T1]
+MARITAL / CHILDREN / LIVES WITH: ساكن في شقة طلبة [T1]
+HEALTH_LITERACY: high
+SETTING: ER
+COMPANION:
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 3 — بيتكلم بسرعة وبيقول الجملة على بعضها
+ANXIETY: 3 — مستعجل ومتوتر
+MINIMIZING: no
+EVASIVE_ABOUT:
+TRUST_IN_STUDENTS: high
+STATE NOW: في وجع، نايم ومش بيتحرك، حاسس بغثيان، مش أكل من امبارح
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "وجع في بطني من امبارح، مش قادر أتحرك من الوجع" — المدة: حوالي يوم (بدأ امبارح بالليل)
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): امبارح بالليل. مفيش حدث محدد مربوط بالبداية (مفيش ربط بأكل معين ولا بمجهود) [T2]
+Course (better / worse / constant / comes and goes): الأول حوالين السرة ومغص، وبعد كام ساعة نزل تحت يمين وبقى ثابت وأشد [T1]
+Site / radiation: حوالين السرة ← تحت يمين. مش بيروح لمكان تاني [T1]
+Character (patient's own comparison): "زي مغص، بس تقيل، مش حارق" [T1]
+Severity (if asked: number): "مش قادر أتحرك من الوجع" [T1]
+Timing, frequency, duration of each episode: الأول كان بييجي ويروح، دلوقتي ثابت ومستمر [T1]
+Aggravating: المشي، الكحة، أي حركة [T1]
+Relieving: بيسكن خالص ويثبت جسمه ومش بيتحرك؛ مفيش دوا ولا وضع تاني بيريّحه [T1]
+Associated symptoms (+): غثيان، رجع مرة امبارح، مفيش شهية ومش أكل من امبارح، حاسس بسخونية خفيفة [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش إسهال، الحمام كان طبيعي امبارح [T2]
+- مفيش دم في البول [T2]
+- مفيش حرقان في البول [T2]
+- مفيش تبول متكرر ولا إلحاح [T2]
+- مفيش رعشة ولا سخونية عالية (سخونية خفيفة بس) [T2]
+- مفيش إمساك [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): مش أكل من امبارح، مش قادر يتحرك، اليوم كله راح [T1]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: هضمي: غثيان، ترجيع مرة، فقدان شهية. عام: سخونية خفيفة، إحساس بالمرض [T1]
+Explicit negatives by system:
+بول: مفيش حرقان ولا تكرار ولا دم [T2]
+هضمي: مفيش إسهال ولا إمساك ولا دم [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش مرض مزمن. نوبة أخف زي دي من 3 شهور وراحت لوحدها" [T2]
+Operations / hospital stays: مفيش [T2]
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش دوا باخده بانتظام [T2]
+Family history (who | what | age | outcome): أبوه — استئصال الزايدة — عنده 20 سنة — بقى كويس [T2]
+Smoking / shisha (amount, years): شيشة مع أصحابي 2-3 مرات في الأسبوع؛ عدد السنين: — [T2]
+Alcohol: لأ [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise: باكل كتير برة [T2]
+Money, insurance, support at home: ساكن شقة طلبة [T3]
+Sexual / gynecological / obstetric: [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN:
+EXPECTATION:
+IMPACT: "مش قادر أتحرك ولا أكل، واليوم كله راح" [T1]
+CUE: "أنا مستعجل ومش قادر أركز من الوجع" [T1]
+DOORKNOB:
+PATIENT_QUESTIONS:
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "تحت يمين هو اللي بيوجعني؛ أول ما بتدوس بزيد؛ بحب أكون ثابت ومش بتكلم" [T2]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "temperature 37.9, pulse 96, BP 118/74. Looks uncomfortable, lies still. Abdomen: tenderness and guarding at McBurney point, rebound tenderness positive, Rovsing positive. Bowel sounds present."
+Vitals (last measured at home or clinic): 37.9 · 96 · 118/74 [T2]
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): مفيش تحاليل ولا أشعة، ومحدش قاله نتيجة [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought:
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Acute appendicitis
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. الوجع بدأ فين وبقى فين، وهل اتحرك؟ (migration = visceral → somatic)
+2. الأكل: وقفت الشهية امتى؟ (anorexia)
+3. الترجيع جه قبل الوجع ولا بعده؟
+4. في نوبة زي دي قبل كده؟
+5. الوجع بيزيد مع الحركة والكحة؟
+6. في أعراض بولية؟ (يوجه بعيد عن الكلية والحوض)
+7. في وجع في الخصية؟ (torsion)
+CHECKLIST (items the student should obtain): onset · site+migration · character · severity · aggravating/relieving · vomiting/nausea · appetite · fever · bowel habit · urinary symptoms · past illnesses+operations · medicines+allergies · family history · smoking/social · previous similar attack
+DEBRIEF_TOKEN:`,
+  hernia: `== IDENTITY (REQUIRED) ==
+NAME: Sayed [T1]
+AGE / SEX: 45 سنة، ذكر [T1]
+JOB / EDUCATION: فلاح (شغل زراعة وشيل)؛ التعليم: — [T1]
+GOVERNORATE / DIALECT: قرية جنب طنطا — Delta [T1]
+MARITAL / CHILDREN / LIVES WITH: متجوز / 4 عيال [T1]
+HEALTH_LITERACY: low
+SETTING: clinic
+COMPANION:
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 1 — بطيء في الكلام، بيقول الكلام على راحته ويسكت شوية
+ANXIETY: 1 — هادي، مش مستعجل
+MINIMIZING: yes — بيقول "مفيش وجع، بس سحب"
+EVASIVE_ABOUT:
+TRUST_IN_STUDENTS: normal
+STATE NOW: واقف عادي، مرتاح، مفيش وجع دلوقتي
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "حاجة نازلة في الناحية اليمين، بتنزل لما أشتغل وتطلع لما أنام" — المدة: 8 شهور
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): من 8 شهور، أول مرة لاحظها وهو بيرفع شوالين [T2]
+Course (better / worse / constant / comes and goes): الأول بتنزل بس وقت الشيل والكحة وبترجع لما ينام؛ في آخر شهرين بقت بتنزل أكتر وبتوصل للكيس [T1]
+Site / radiation: الناحية اليمين تحت، وبتنزل للكيس على اليمين [T1]
+Character (patient's own comparison): "زي كيس طري بينزل وينزل، مش كتلة ناشفة" [T1]
+Severity (if asked: number): مفيش وجع؛ بس وجع سحب خفيف بعد يوم شغل طويل [T1]
+Timing, frequency, duration of each episode: بتنزل مع الشيل والكحة والوقوف الطويل، بترجع بالنوم أو بالزق بالإيد [T1]
+Aggravating: شيل التقيل، الكحة، الوقوف الطويل [T1]
+Relieving: إنه ينام، أو يزقها بإيده ترجع [T1]
+Associated symptoms (+): كحة مزمنة بتزيد في الشتا [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش ترجيع [T2]
+- مفيش وجع في البطن [T2]
+- مفيش تغيّر في الحمام [T2]
+- مفيش أعراض بول: مفيش حرقان ولا تكرار ولا دم [T2]
+- مفيش وجع في الورم نفسه، بس سحب [T2]
+- مفيش سكر ولا ضغط ولا كورتيزون [T2]
+- مفيش عمليات قبل كده في البطن [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): لسه بيشتغل، بس بطّل يشيل التقيل [T1]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: تنفسي: كحة من سنين، بتزيد في الشتا [T1]
+Explicit negatives by system:
+هضمي: مفيش ترجيع ولا مغص ولا تغيّر حمام [T2]
+بول: مفيش حرقان ولا تكرار ولا دم [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش مرض مزمن" [T2]
+Operations / hospital stays: مفيش [T2]
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش [T2]
+Family history (who | what | age | outcome): أبوه — عملية فتق — السن: — — النتيجة: — [T2]
+Smoking / shisha (amount, years): 20 سيجارة في اليوم من 20 سنة [T2]
+Alcohol: [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise: شغل زراعة وشيل طول اليوم. الأكل: — [T2]
+Money, insurance, support at home: فلاح وعنده 4 عيال؛ التأمين والفلوس: — [T3]
+Sexual / gynecological / obstetric: متجوز وعنده 4 عيال؛ تفاصيل تانية: — [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN:
+EXPECTATION:
+IMPACT: "بطّلت أرفع التقيل، وأنا شغلي كله شيل وحمل" [T1]
+CUE: "خد وقتك، أنا مش مستعجل" [T1]
+DOORKNOB:
+PATIENT_QUESTIONS:
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "مفيش وجع لما بتدوس، الورم بيرجع تحت إيدك، ولو كحيت بترجع تتنفخ" [T2]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "healthy looking man, chest with expiratory wheeze. Right groin: soft, reducible swelling 6 x 4 cm descending to the scrotum, with an expansile cough impulse at the deep ring. No tenderness. Both testes normal, no other hernia."
+Vitals (last measured at home or clinic):
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): مفيش تحاليل ولا أشعة، ومحدش قاله نتيجة [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought:
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Right indirect inguinal hernia
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. الورم بينزل امتى وبيرجع امتى؟ (reducibility)
+2. بينزل لحد الكيس؟ (indirect vs direct)
+3. بيرجع لوحده ولا لازم يزقه؟
+4. في وجع مستمر أو ورم مش بيرجع؟ (طارئ = strangulation/incarceration)
+5. في كحة مزمنة، إمساك، أو حبس بول؟ (سبب رفع الضغط)
+6. في عمليات قبل كده في البطن؟ (recurrence, direct hernia)
+7. في حد في العيلة عنده فتق؟
+8. بيدخن قد إيه وبقاله قد إيه؟
+9. في ورم في الناحية التانية؟
+CHECKLIST (items the student should obtain): onset · site+scrotum · reducible/how · pain · cough+straining · vomiting/colic/obstruction · urinary symptoms · past operations+illnesses · medicines+allergies · family history · smoking+work · chronic cough or straining
+DEBRIEF_TOKEN:`,
+  fissure: `== IDENTITY (REQUIRED) ==
+NAME: Nour [T1]
+AGE / SEX: 26 سنة، أنثى [T1]
+JOB / EDUCATION: صيدلانية، تعليم جامعي [T1]
+GOVERNORATE / DIALECT: القاهرة — Cairo [T1]
+MARITAL / CHILDREN / LIVES WITH: متجوزة / مفيش عيال [T1]
+HEALTH_LITERACY: high
+SETTING: clinic
+COMPANION: none — جاية لوحدها ومفيش حد عارف بالموضوع [T3]
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 1 — بترد بتحفظ وبصوت واطي
+ANXIETY: 2 — محرجة ومحتشمة من الموضوع
+MINIMIZING: yes — بتحاول تقلل من وصف الدم والوجع
+EVASIVE_ABOUT: الوجع وقت الحمام والدم — بتتكلم عنهم بتحفظ وبكسوف [T3]
+TRUST_IN_STUDENTS: low
+STATE NOW: مرتاحة دلوقتي، الوجع بييجي وقت الحمام وبعده
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "وجع سكينة لما أروح الحمام، ودم على الورق" — المدة: 3 أسابيع
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): 3 أسابيع. مفيش حدث محدد مربوط بالبداية (مفيش ربط بولادة أو بعملية) [T2]
+Course (better / worse / constant / comes and goes): ثابت وبيزيد، وبقت بتمسك نفسها عن الحمام فالوجع بقى أسوأ [T1]
+Site / radiation: فتحة الشرج، والوجع مكانه بيفضل [T1]
+Character (patient's own comparison): "وجع سكينة قاطع، زي موس بيمر" [T1]
+Severity (if asked: number): بتقول "وجع سكينة" [T1]
+Timing, frequency, duration of each episode: أسوأ وقت التبرز، وبيفضل من ساعة لساعتين بعده [T1]
+Aggravating: التبرز، البراز الناشف، وطول ما بتمسك نفسها [T1]
+Relieving:
+Associated symptoms (+): دم أحمر فاتح نقط على الورق وعلى سطح البراز؛ براز ناشف؛ الحمام كل 3-4 أيام [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش سخونية [T2]
+- مفيش نزول وزن [T2]
+- مفيش إفرازات ولا ورم [T2]
+- مفيش وجع في البطن [T2]
+- الدم مش مختلط بالبراز، نقط على السطح وعلى الورق [T2]
+- مفيش إسهال [T2]
+- مفيش مخاط [T2]
+- مفيش تاريخ عائلي لأمراض أو سرطان في الأمعاء [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): بتمسك نفسها عن الحمام من الوجع، وبتقف ساعات طويلة في الشغل [T1]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: هضمي: إمساك وبراز ناشف كل 3-4 أيام، دم فاتح نقط [T1]
+Explicit negatives by system:
+هضمي: مفيش إسهال ولا مخاط ولا وجع بطن [T2]
+عام: مفيش سخونية ولا نزول وزن [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش أمراض مزمنة" [T2]
+Operations / hospital stays:
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش دوا [T2]
+Family history (who | what | age | outcome): مفيش تاريخ عائلي لأمراض الأمعاء [T2]
+Smoking / shisha (amount, years):
+Alcohol: [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise: أكل قليل الألياف، مياه قليلة، ووقوف ساعات طويلة في الشغل [T2]
+Money, insurance, support at home: [T3]
+Sexual / gynecological / obstetric: متجوزة، مفيش عيال، مش حامل [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN: "مكسوفة ومحرجة، ومفيش حد عارف بالموضوع" [T3]
+EXPECTATION:
+IMPACT: "بمسك نفسي عن الحمام من الوجع، وده مخلي الموضوع أسوأ" [T1]
+CUE: "معلش يا دكتور، الموضوع صعب أتكلم فيه" [T2]
+DOORKNOB:
+PATIENT_QUESTIONS:
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "البطن مش بيوجعني خالص؛ لكن ورا بيوجع جداً من الكشف" [T3]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "abdomen soft, not tender. Perianal inspection: a superficial linear tear at the posterior midline with a small skin tag. PR examination very painful, done gently, no mass felt."
+Vitals (last measured at home or clinic):
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): مفيش تحاليل ولا أشعة، ومحدش قالها نتيجة [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought:
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Acute anal fissure
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. الوجع بييجي امتى وبيقعد قد إيه بعد الحمام؟ (pain lasting 1-2 h = fissure)
+2. لون الدم وقد إيه، ومختلط ولا على السطح؟
+3. البراز ناشف؟ وبتروحي الحمام كل قد إيه؟
+4. بتمسكي نفسك عن الحمام من الوجع؟
+5. في إفرازات، ورم، أو حاجة نازلة؟ (fistula, prolapse, mass)
+6. في سخونية أو نزول وزن؟ (red flags)
+7. في ولادة أو عملية شرجية قبل كده؟
+8. الأكل والمياه والألياف؟
+CHECKLIST (items the student should obtain): onset · pain timing+duration · bleeding colour+amount · relation to defaecation · bowel habit+stool consistency · holding back stool · discharge/swelling/mass · fever+weight loss · diet/water/fibre · past illnesses+operations · medicines+allergies · family history of bowel disease · red flags (weight loss, habit change, family cancer)
+DEBRIEF_TOKEN:`,
+  piles: `== IDENTITY (REQUIRED) ==
+NAME: Mahmoud [T1]
+AGE / SEX: 38 سنة، ذكر [T1]
+JOB / EDUCATION: سواق تاكسي؛ التعليم: — [T1]
+GOVERNORATE / DIALECT: الجيزة — Cairo [T1]
+MARITAL / CHILDREN / LIVES WITH: متجوز / 3 عيال [T1]
+HEALTH_LITERACY: mid
+SETTING: clinic
+COMPANION:
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 3 — بيشتكي كتير وبيسهب في الحكي
+ANXIETY: 2 — متضايق من الموضوع
+MINIMIZING: no — بيحكي التفاصيل كلها
+EVASIVE_ABOUT:
+TRUST_IN_STUDENTS: normal
+STATE NOW: مرتاح دلوقتي، بيشتكي من الهرش والبلل والوجع الخفيف
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "دم بعد الحمام وحاجة بتطلع لي برة" — المدة: سنة للدم، وآخر 4 شهور للحاجة اللي بتطلع
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): الدم من حوالي سنة؛ الحاجة اللي بتطلع من 4 شهور [T2]
+Course (better / worse / constant / comes and goes): الدم بيزيد بالتدريج؛ الأول دم بس، وبعدين بقت بتطلع برة ولازم يرجعها بإيده [T1]
+Site / radiation: فتحة الشرج، والوجع حوالين الفتحة بس [T1]
+Character (patient's own comparison): "دم أحمر بينقط في الحلة، وحاجة طرية بتطلع زي لحم" [T1]
+Severity (if asked: number): الوجع خفيف، وجع سحب مش شديد [T1]
+Timing, frequency, duration of each episode: الدم بعد كل تبرز؛ الحاجة بتطلع وقت التبرز وبترجع بإيده؛ بيزيد بعد شفت طويل قاعد [T1]
+Aggravating: القعاد الطويل في العربية، البراز الناشف [T1]
+Relieving:
+Associated symptoms (+): هرش في الفتحة، بلل في اللبس الداخلي، وجع خفيف [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش نزول وزن [T2]
+- مفيش سخونية [T2]
+- مفيش تغيّر في شكل البراز [T2]
+- مفيش مخاط [T2]
+- الدم فاتح ومنفصل عن البراز، مش مختلط [T2]
+- مفيش إسهال [T2]
+- مفيش وجع في البطن [T2]
+- مفيش إفرازات صديدية ولا ناسور [T2]
+- مفيش شرخ [T2]
+- مفيش تاريخ عائلي لأمراض أو سرطان في الأمعاء [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): قاعد 10 ساعات في العربية، وبيتضايق من البلل والهرش في الشغل [T1]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: هضمي: إمساك وبراز ناشف كل يومين، دم فاتح بعد التبرز [T1]
+Explicit negatives by system:
+هضمي: مفيش إسهال ولا مخاط ولا وجع بطن ولا تغيّر في الشكل [T2]
+عام: مفيش سخونية ولا نزول وزن [T2]
+جلد: هرش حوالين الفتحة بس، مفيش طفح [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش أمراض مزمنة" [T2]
+Operations / hospital stays: مفيش [T2]
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش [T2]
+Family history (who | what | age | outcome): مفيش تاريخ عائلي لأمراض الأمعاء [T2]
+Smoking / shisha (amount, years):
+Alcohol: [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise: أكل عيش وشاي كتير، مياه وخضار قليلين، قعاد 10 ساعات في اليوم [T2]
+Money, insurance, support at home: سواق تاكسي متجوز وعنده 3 عيال؛ التأمين والفلوس: — [T3]
+Sexual / gynecological / obstetric: متجوز؛ تفاصيل تانية: — [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN:
+EXPECTATION:
+IMPACT: "بقعد 10 ساعات في العربية، والبلل والهرش بيضايقوني في الشغل" [T1]
+CUE: "أنا مش عارف أعمل إيه، الموضوع مكسفني" [T2]
+DOORKNOB:
+PATIENT_QUESTIONS:
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "البطن مش بيوجعني؛ الفتحة فيها حاجة بإيدي بترجع طرية" [T2]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "abdomen soft. Perianal: skin tags, no fissure, no fistula. PR: soft reducible swellings at 3, 7 and 11 o'clock, prolapsing on straining, grade 3. No mass above."
+Vitals (last measured at home or clinic):
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): مفيش تحاليل ولا أشعة، ومحدش قاله نتيجة [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought:
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Third degree haemorrhoids
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. الدم لونه إيه، بينزل امتى، ومختلط ولا على السطح؟ (grading)
+2. في حاجة بتطلع برة؟ وبتنزل لوحدها ولا بترجعها بإيدك؟ (grading)
+3. في وجع؟ (piles عادةً مش مؤلمة إلا لو متخثرة)
+4. في هرش أو بلل؟
+5. في نزول وزن أو تغيّر في الحمام أو شكل البراز؟ (سرطان)
+6. بتقعد قد إيه في اليوم؟ الأكل والمياه؟
+7. في حد في العيلة عنده أمراض أمعاء؟
+CHECKLIST (items the student should obtain): onset · bleeding colour/amount/relation to stool · something coming down · pain · discharge/itching/soiling · bowel habit+stool · weight loss · change in habit or stool shape · past illnesses+operations · medicines+allergies · family history · work/sitting/diet
+DEBRIEF_TOKEN:`,
+  cholecystitis: `== IDENTITY (REQUIRED) ==
+NAME: Fatma [T1]
+AGE / SEX: 42 سنة، أنثى [T1]
+JOB / EDUCATION: ست بيت؛ التعليم: — [T1]
+GOVERNORATE / DIALECT: المنصورة — Delta [T1]
+MARITAL / CHILDREN / LIVES WITH: متجوزة / 4 عيال [T1]
+HEALTH_LITERACY: mid
+SETTING: ER
+COMPANION:
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 3 — بتستطرد عن عيالها والطبخ
+ANXIETY: 2 — دافية في الكلام ومتضايقة من الوجع
+MINIMIZING: no — بتقول الوجع شديد ومش بيروح
+EVASIVE_ABOUT:
+TRUST_IN_STUDENTS: normal
+STATE NOW: في وجع، حاسة بغثيان وسخونية
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "وجع شديد في الناحية اليمين فوق من امبارح بالليل، ومش بيروح" — المدة: من امبارح بالليل
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): امبارح بالليل، بعد ساعتين من أكلة محشي ومقلي [T1]
+Course (better / worse / constant / comes and goes): ثابت ومستمر من ساعتها، مش بيروح ولا بيخف [T1]
+Site / radiation: الناحية اليمين فوق، وبيطلع لكتفها اليمين وضهرها [T1]
+Character (patient's own comparison): "زي إيد بتعصر، وجع بيشد ومش بيسيب" [T1]
+Severity (if asked: number): شديد، ومش بتقدر تتقلب على جنب [T1]
+Timing, frequency, duration of each episode: النوبات القديمة كانت بتقعد كام ساعة وتروح؛ دي مستمرة من امبارح ومش بتروح [T1]
+Aggravating:
+Relieving: بتستلقي على ضهرها ومش بتتحرك [T1]
+Associated symptoms (+): غثيان، رجعت مرتين، حاسة بسخونية ورعشة [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش صفار في الجلد ولا العين [T2]
+- لون البراز طبيعي، مش فاتح [T2]
+- لون البول طبيعي، مش غامق [T2]
+- الوجع مالوش علاقة بالمجهود [T2]
+- مفيش حموضة ولا حرقان في المعدة [T2]
+- مفيش إسهال [T2]
+- مفيش حرقان في البول ولا دم في البول [T2]
+- مفيش وجع صدر ولا خفقان [T2]
+- مفيش عمليات قبل كده في البطن [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): مش بتقدر تطبخ ولا تتحرك، ومش أكلت من امبارح [T1]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: هضمي: غثيان وترجيع مرتين، وجع مرتبط بالأكل الدسم [T1]. عام: سخونية ورعشة [T1]
+Explicit negatives by system:
+قلب: مفيش وجع صدر ولا خفقان ولا علاقة بالمجهود [T2]
+بول: مفيش أعراض، ولون البول طبيعي [T2]
+هضمي: مفيش إسهال ولا حموضة ولا صفار [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش أمراض مزمنة. 3-4 نوبات زي دي في السنة اللي فاتت بعد الأكل الدسم، كل واحدة كانت بتقعد كام ساعة وتروح" [T2]
+Operations / hospital stays: مفيش [T2]
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش دوا بانتظام [T2]
+Family history (who | what | age | outcome): أمها — حصوة مرارة وعملية — السن: — — النتيجة: — [T2]
+Smoking / shisha (amount, years):
+Alcohol: [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise: أكل دسم ومقلي ومحشي، والوزن بيزيد من سنين [T2]
+Money, insurance, support at home: ست بيت وعندها 4 عيال؛ التأمين والفلوس: — [T3]
+Sexual / gynecological / obstetric: متجوزة، 4 عيال، آخر ولادة من 6 سنين [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN:
+EXPECTATION:
+IMPACT: "مش قادرة أطبخ ولا أتحرك، ومش أكلت من امبارح" [T1]
+CUE: "أنا مش قادرة أستحمل، الوجع مش بيسيبني" [T1]
+DOORKNOB:
+PATIENT_QUESTIONS:
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "تحت الضلوع على اليمين هو اللي بيوجعني؛ وأول ما بتدوس وأنا باخد نفس بوجع شديد" [T2]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "temperature 38.2, pulse 100, BP 130/80. Lies still. Abdomen: marked tenderness and guarding in the right hypochondrium, Murphy sign positive, no mass felt. Bowel sounds present."
+Vitals (last measured at home or clinic): 38.2 · 100 · 130/80 [T2]
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): مفيش تحاليل ولا أشعة، ومحدش قالها نتيجة [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought:
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Acute cholecystitis
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. الوجع بدأ امتى، وإيه علاقته بالأكل الدسم؟
+2. الوجع بيروح لفين؟ (right shoulder blade = diaphragmatic irritation)
+3. في نوبات زي دي قبل كده؟
+4. في سخونية ورعشة؟
+5. في صفار، ولون البول والبراز؟ (Charcot's triad = cholangitis)
+6. في وجع صدر أو علاقة بالمجهود؟ (MI)
+7. الوزن والولادات والأكل؟ (risk factors for gallstones)
+8. في تاريخ عائلي لحصوات مرارة؟
+CHECKLIST (items the student should obtain): onset+relation to food · site+radiation · character · severity · previous similar attacks · vomiting+nausea · fever+rigors · jaundice/urine+stool colour · relation to effort or the heart · past illnesses+operations · medicines+allergies · family history of gallstones · weight/pregnancies/diet
+DEBRIEF_TOKEN:`,
+  goitre: `== IDENTITY (REQUIRED) ==
+NAME: Hoda [T1]
+AGE / SEX: 35 سنة، أنثى [T1]
+JOB / EDUCATION: مدرسة، تعليم جامعي [T1]
+GOVERNORATE / DIALECT: الإسكندرية — Alexandria [T1]
+MARITAL / CHILDREN / LIVES WITH: متجوزة / 2 عيال [T1]
+HEALTH_LITERACY: high
+SETTING: clinic
+COMPANION:
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 2 — كلامها مرتب
+ANXIETY: 2 — قلوقة شوية على صوتها
+MINIMIZING: no — بتقول إن صوتها اتغير
+EVASIVE_ABOUT:
+TRUST_IN_STUDENTS: normal
+STATE NOW: مرتاحة، مفيش وجع، بس قلقانة من البحة
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "ورم في رقبتي بقاله سنتين وبيكبر" — المدة: سنتين
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): من سنتين. مفيش حدث محدد مربوط بالبداية [T2]
+Course (better / worse / constant / comes and goes): بيكبر بالراحة، وبيبان أكتر وقت البلع [T1]
+Site / radiation: قدام الرقبة، وبس؛ مش بيروح لمكان تاني [T1]
+Character (patient's own comparison): "زي كتلة طرية في نص الرقبة، بحس بيها لما ألبس قفّة ضيقة" [T1]
+Severity (if asked: number): مفيش وجع خالص [T1]
+Timing, frequency, duration of each episode: موجود طول الوقت، وبيبان أكتر مع البلع [T1]
+Aggravating: القفّة الضيقة بتخليها تحس بالكتلة [T2]
+Relieving:
+Associated symptoms (+): بحة خفيفة في الصوت من شهر [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش وجع في الورم [T2]
+- مفيش صعوبة في التنفس [T2]
+- مفيش صعوبة في البلع [T2]
+- مفيش شرقة بالليل [T2]
+- مفيش خفقان [T2]
+- مفيش عرق زيادة [T2]
+- مفيش رجفة في الإيدين [T2]
+- مش حاسة بحر ولا برد زيادة [T2]
+- الحمام طبيعي [T2]
+- الدورة منتظمة [T2]
+- الشهية طبيعية [T2]
+- الوزن ثابت [T2]
+- الورم بيكبر ببطء، مش بسرعة [T2]
+- مفيش غدد باينة في الرقبة [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): بتلبس قفّة واسعة عشان الكتلة، وبتحس بالبحة في شغلها كمدرسة [T1]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: رقبة: كتلة بتكبر ببطء وبحة خفيفة من شهر [T1]
+Explicit negatives by system:
+غدة درقية (فرط): مفيش خفقان ولا عرق ولا رجفة ولا نزول وزن [T2]
+غدة درقية (نقص): مفيش برد زيادة ولا تعب ولا إمساك ولا زيادة وزن [T2]
+هضمي: مفيش صعوبة بلع ولا تغيّر في الحمام [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش أمراض مزمنة" [T2]
+Operations / hospital stays: مفيش [T2]
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش دوا [T2]
+Family history (who | what | age | outcome): أمها — نفس الورم في الرقبة — السن: — — النتيجة: — [T2]
+Smoking / shisha (amount, years):
+Alcohol: [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise: ساكنة قريب من البحر، بتاكل ملح عادي [T2]
+Money, insurance, support at home: مدرسة متجوزة وعندها عيالين؛ التأمين والفلوس: — [T3]
+Sexual / gynecological / obstetric: متجوزة، عيالين، الدورة منتظمة [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN: "خايفة على صوتها من البحة" [T3]
+EXPECTATION:
+IMPACT: "بلبس قفّة واسعة، وبحسي بالبحة وأنا بشرح في الفصل" [T1]
+CUE: "أنا خايفة على صوتي، أنا مدرسة" [T2]
+DOORKNOB:
+PATIENT_QUESTIONS: "صوتي هيرجع؟" [T2]
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "الكتلة بتتحرك لما ببلع، ومفيش وجع لما بتدوس" [T2]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "a soft to firm, nodular, mobile swelling in the front of the neck, moving on swallowing, not moving on tongue protrusion, no thrills or bruits, no palpable lymph nodes. Pulse 78 regular, no tremor, no eye signs, hands warm and dry."
+Vitals (last measured at home or clinic): نبض 78 منتظم [T2]
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): مفيش تحاليل ولا أشعة، ومحدش قالها نتيجة [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought:
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Multinodular goitre (euthyroid)
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. الورم بقاله قد إيه وبيكبر بسرعة؟ (rapid growth = malignancy)
+2. بيتحرك مع البلع ولا مع مد اللسان؟ (thyroid vs thyroglossal)
+3. في أعراض ضغط: نفس، بلع، بحة؟ (recurrent laryngeal nerve, trachea)
+4. في أعراض فرط أو نقص نشاط الغدة؟
+5. في إشعاع على الرقبة في الطفولة؟
+6. في تاريخ عائلي لسرطان الغدة؟
+7. في دوا فيه يود؟
+CHECKLIST (items the student should obtain): onset+growth · site+movement on swallowing · pain · pressure symptoms (breathing, swallowing, voice) · thyrotoxic symptoms · hypothyroid symptoms · drugs (thyroid medicine) · iodine/salt/radiation · family history · past illnesses+operations · home area+diet
+DEBRIEF_TOKEN:`,
+  breast: `== IDENTITY (REQUIRED) ==
+NAME: Azza [T1]
+AGE / SEX: 52 سنة، أنثى [T1]
+JOB / EDUCATION: ست بيت؛ التعليم: — [T1]
+GOVERNORATE / DIALECT: الزقازيق — Delta [T1]
+MARITAL / CHILDREN / LIVES WITH: متجوزة / 3 عيال [T1]
+HEALTH_LITERACY: mid
+SETTING: clinic
+COMPANION: none — مقدرتش تقول لعيلتها وجاية لوحدها [T3]
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 1 — بترد بصعوبة
+ANXIETY: 3 — خايفة وبتحاول تخبي القلق
+MINIMIZING: yes — بتحاول تخبي القلق وتقول "مفيش وجع"
+EVASIVE_ABOUT: الموضوع نفسه — بتتهرب من كلام العيلة والسرطان [T3]
+TRUST_IN_STUDENTS: low
+STATE NOW: هادية ظاهرياً، لكن قلقانة ومتوترة
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "لقيت كتلة في صدري من 3 شهور وهي بتكبر" — المدة: 3 شهور
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): 3 شهور، لمستها وهي بتستحمى [T1]
+Course (better / worse / constant / comes and goes): بتكبر، والجلد فوقها بدأ يتنقّر، والحلمة دخلت جوه في آخر شهر [T1]
+Site / radiation: الناحية اليمين فوق من برة؛ مش بتروح لمكان تاني [T1]
+Character (patient's own comparison): "كتلة ناشفة زي الحجر، مش بتوجع" [T1]
+Severity (if asked: number): مفيش وجع خالص [T1]
+Timing, frequency, duration of each episode: موجودة طول الوقت، وبتكبر [T1]
+Aggravating:
+Relieving:
+Associated symptoms (+): تنقير في الجلد، قشرة برتقال، الحلمة داخلة جوه [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش وجع في الكتلة [T2]
+- مفيش إفرازات من الحلمة [T2]
+- مفيش دم من الحلمة [T2]
+- مفيش سخونية [T2]
+- مفيش نزول وزن [T2]
+- الشهية طبيعية [T2]
+- مفيش كتلة في الصدر التاني (الكشف: الشمال طبيعي) [T2]
+- مفيش غدد تحت الإبط الشمال (الكشف) [T2]
+- مفيش طفح [T2]
+- مفيش علاج هرموني ولا حبوب منع حمل [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): مأجلة الكشف ومقدرتش تقول لعيلتها، والقلق مأثر عليها [T3]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: صدر: كتلة ناشفة بتكبر مع تغيّرات جلد وحلمة [T1]
+Explicit negatives by system:
+عام: مفيش سخونية ولا نزول وزن، الشهية طبيعية [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش أمراض مزمنة. مفيش مرض في الصدر قبل كده" [T2]
+Operations / hospital stays: مفيش [T2]
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش دوا، ومفيش علاج هرموني [T2]
+Family history (who | what | age | outcome): خالتها — سرطان ثدي — السن: — — النتيجة: — [T3]
+Smoking / shisha (amount, years):
+Alcohol: [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise:
+Money, insurance, support at home: متجوزة وعندها 3 عيال؛ التأمين والفلوس: — [T3]
+Sexual / gynecological / obstetric: 3 عيال، آخر عيل من 18 سنة، سن اليأس من سنتين، رضعت التلاتة، أول عيل عندها 22 سنة [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN: "خايفة ومأجلة، ومقدرتش تقول لعيلتها" [T3]
+EXPECTATION:
+IMPACT: "مأجلة الكشف من 3 شهور ومش قادرة أقول لحد، والقلق معايا طول الوقت" [T3]
+CUE: "أنا مش عارفة أقول لحد، ومكسوفة وخايفة" [T3]
+DOORKNOB:
+PATIENT_QUESTIONS:
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "الكتلة ناشفة ومش بتوجع لما بتدوس" [T2]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "right breast: a hard, irregular, 3 cm mass in the upper outer quadrant, fixed to skin, skin dimpling and peau d'orange, nipple retracted. A firm mobile lymph node in the right axilla. Left breast normal."
+Vitals (last measured at home or clinic):
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): مفيش تحاليل ولا أشعة ولا عينة، ومحدش قالها نتيجة [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought:
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Carcinoma of the right breast
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. امتى لقيتيها، وهي بتكبر؟
+2. في وجع أو إفرازات؟ (hard painless lump = more suspicious)
+3. في تغيّر في الجلد أو الحلمة؟ (dimpling, peau d'orange, retraction)
+4. في كتل في الإبط؟
+5. العلاقة بالدورة أو سن اليأس؟
+6. في تاريخ عائلي لسرطان ثدي أو مبيض؟
+7. في وجع عضم أو كحة أو صداع؟ (spread)
+8. العيال والرضاعة والسن عند أول ولادة؟
+CHECKLIST (items the student should obtain): onset+change · site+size · pain+discharge · skin and nipple changes · relation to periods or menopause · weight loss/fever/appetite · previous breast disease+operations · medicines+hormones · family history of breast or ovarian cancer · reproductive history (children, breastfeeding, age) · lumps in the armpit
+DEBRIEF_TOKEN:`,
+  renal: `== IDENTITY (REQUIRED) ==
+NAME: Karim [T1]
+AGE / SEX: 30 سنة، ذكر [T1]
+JOB / EDUCATION: محاسب، تعليم جامعي [T1]
+GOVERNORATE / DIALECT: القاهرة — Cairo [T1]
+MARITAL / CHILDREN / LIVES WITH: أعزب / مفيش عيال [T1]
+HEALTH_LITERACY: high
+SETTING: ER
+COMPANION:
+
+== PERSONALITY (defaults = normal) ==
+TALKATIVENESS: 2 — بيتكلم وهو مش قادر يقعد مكانه
+ANXIETY: 3 — متضايق ومش قادر يقعد مكانه
+MINIMIZING: no — بيقول الوجع شديد
+EVASIVE_ABOUT:
+TRUST_IN_STUDENTS: normal
+STATE NOW: في وجع شديد، بيتحرك ويتمرجح، حاسس بغثيان
+
+== OPENING COMPLAINT (REQUIRED) ==
+[T1] "وجع في جنبي اليمين نازل على تحت، مش قادر أقعد مكاني" — المدة: 3 ساعات
+
+== HISTORY OF PRESENT ILLNESS (REQUIRED) ==
+Onset (anchored to a life event): فجأة من 3 ساعات؛ مفيش حدث محدد قبلها (لا مجهود ولا إصابة) [T2]
+Course (better / worse / constant / comes and goes): موجات، الموجة شديدة جداً، وبين ما بينهم بيخف شوية [T1]
+Site / radiation: الجنب اليمين، وبينزل على الناحية اليمين تحت وللخصية [T1]
+Character (patient's own comparison): "زي سكينة بتغرز، وموجاته بتشتد فجأة" [T1]
+Severity (if asked: number): شديد جداً؛ من أشد الوجع اللي حسه [T1]
+Timing, frequency, duration of each episode: موجات متكررة من 3 ساعات، كل موجة شديدة وبعدها راحة قصيرة [T1]
+Aggravating: مفيش حاجة معينة بتزيده — الوجع موجات بتيجي لوحدها [T1]
+Relieving: بيتحرك ويتمرجح، ومش قادر يقعد ثابت [T1]
+Associated symptoms (+): غثيان، رجع مرة، دم في البول (بول قليل بلون دم)، حرقان في البول، تبول متكرر وإلحاح [T1]
+PERTINENT NEGATIVES (at least 15, explicit):
+- مفيش سخونية [T2]
+- مفيش رعشة [T2]
+- مفيش نوبة زي دي قبل كده [T2]
+- مفيش حصوة قبل كده [T2]
+- مفيش تاريخ عائلي لحصوات [T2]
+- مفيش انتفاخ ولا تصلب في البطن (الكشف: البطن طري) [T2]
+What the patient already tried (drugs, pharmacist, herbs, other doctors):
+Functional impact (work, sleep, eating, daily life): مش قادر يقعد ولا يشتغل، وجاله الوجع وقت الشغل [T1]
+Order of "anything else?" concerns:
+
+== REVIEW OF SYSTEMS ==
+Positives: بول: دم في البول، حرقان، تكرار وإلحاح [T1]. هضمي: غثيان وترجيع مرة [T1]
+Explicit negatives by system:
+عام: مفيش سخونية ولا رعشة [T2]
+
+== PAST / DRUGS / FAMILY / SOCIAL (REQUIRED CORE) ==
+Previous illnesses (lay term the patient uses): "مفيش أمراض مزمنة، ومفيش حصوات قبل كده" [T2]
+Operations / hospital stays: مفيش [T2]
+Allergies: مفيش [T2]
+Current drugs (lay name | colour/shape | dose | adherence): مفيش [T2]
+Family history (who | what | age | outcome): مفيش تاريخ عائلي لحصوات [T2]
+Smoking / shisha (amount, years): 10 سجاير في اليوم؛ عدد السنين: —؛ شيشة: — [T2]
+Alcohol: لأ [T3]
+Drugs / tramadol / hashish: [T3]
+Diet / sleep / exercise: مياه قليلة جداً في الشغل، أكل لحوم كتير ومملح، 3 كوبايات شاي تقيل في اليوم [T2]
+Money, insurance, support at home: محاسب وأعزب؛ التأمين والفلوس: — [T3]
+Sexual / gynecological / obstetric: أعزب؛ تفاصيل تانية: — [T3]
+
+== PATIENT'S AGENDA ==
+PATIENT_THEORY:
+CONCERN:
+EXPECTATION:
+IMPACT: "مش قادر أقعد ولا أشتغل، والوجع جالي وأنا في الشغل" [T1]
+CUE: "أنا مش قادر أقعد مكاني، مش عارف أعمل إيه" [T1]
+DOORKNOB:
+PATIENT_QUESTIONS:
+
+== EXAMINATION ==
+EXAM_MODE: EXAMINER_CARD
+Patient-perceived reactions by region (tender / not tender / pain on movement): "الجنب اليمين من ورا بيوجعني جداً لما بتدوس؛ البطن نفسه طري ومش بيوجعني" [T2]
+Observer findings (only used in EXAMINER_CARD mode, exact one-line wording): "temperature 37.1, pulse 100, BP 140/85, in pain. Abdomen soft, mild tenderness in the right loin with costovertebral angle tenderness, no guarding. Urine dipstick: blood positive, no nitrites or leucocytes."
+Vitals (last measured at home or clinic): 37.1 · 100 · 140/85 [T2]
+
+== INVESTIGATIONS ==
+Done before? What was the patient told (lay): تحليل بول بالشريط في العيادة/الطوارئ — طلع فيه دم، ومفيش صديد [T2]
+BROUGHT_DOCUMENTS: no
+Values if brought: Urine dipstick: blood positive, no nitrites or leucocytes [T2]
+
+== HIDDEN (never revealed) ==
+DIAGNOSIS: Right ureteric colic (stone)
+KEY DISCRIMINATING QUESTIONS (for debrief):
+1. الوجع بدأ إزاي، وبييجي في موجات؟
+2. بينزل لفين؟ (groin/testis = ureteric)
+3. في دم في البول أو حرقان؟
+4. في سخونية أو رعشة؟ (infected obstruction = طارئ)
+5. في احتباس بول أو ضعف في المجرى؟
+6. في حصوات أو نوبات قبل كده؟
+7. شرب المياه والأكل والملح والشاي؟
+8. في وجع أو تورم في الخصية؟ (torsion, epididymo-orchitis)
+CHECKLIST (items the student should obtain): onset · site+radiation · character (waves) · severity · urine: blood/burning/frequency · fever+rigors · nausea+vomiting · previous stones or attacks · past illnesses+operations · medicines+allergies · family history of stones · water intake/diet/smoking
+DEBRIEF_TOKEN:`,
+};
+const TOKENS = { appendicitis: "a2z-case1", hernia: "a2z-case2", fissure: "a2z-case3", piles: "a2z-case4", cholecystitis: "a2z-case5", goitre: "a2z-case6", breast: "a2z-case7", renal: "a2z-case8" };
+const DEBRIEF_TOKEN = "DEBRIEF-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+function caseText(c){
+  if(TPL[c.id]){
+    return TPL[c.id] + "\nDEBRIEF_TOKEN: " + (TOKENS[c.id] || DEBRIEF_TOKEN);
+  }
+  const bits = c.who.split(",").map(function(x){ return x.trim(); });
+  const parts = c.brief.split("EXAM:");
+  const hpi = (parts[0] || "").trim();
+  const exam = (parts[1] || "").trim();
+  return [
+    "- Name: " + (bits[0] || ""),
+    "- Age / sex: " + (bits[1] || "") + ", " + (bits[2] || ""),
+    "- Occupation / education / living situation: " + (bits.slice(3).join(", ") || "not stated"),
+    "- Speech texture (idiolect, fixed for the whole session): " + (c.st || ""),
+    "- Presenting complaint (in the patient's own words), with duration: " + (c.cc || ""),
+    "- History of the present illness and background (onset, course, site, radiation, character, severity, timing, aggravating and relieving factors, associated symptoms, documented negatives, past history, operations, drugs and doses, allergies, family, social, gynaecological if relevant): " + hpi,
+    "- Examination findings (for the examiner only, never volunteered): " + exam,
+    "- Investigations: none documented unless stated above.",
+    "- EXAM_MODE: PATIENT_ONLY",
+    "- DEBRIEF_TOKEN: " + DEBRIEF_TOKEN,
+    "- Diagnosis: you do not know it. Nobody has told you one and you have never seen your results.",
+    "- Key history checklist: not available to you."
+  ].join("\n");
+}
+
+// Never show garbled model output: mojibake that could not be repaired, or a looping fragment.
+function badText(t){
+  if(!t || t.trim().length < 2) return true;
+  if((t.match(/[\u00C2\u00C3\u00D8\u00D9\u00DA]/g)||[]).length >= 2) return true;
+  const seen = {};
+  for(let i=0;i+8<=t.length;i++){ const k=t.slice(i,i+8); seen[k]=(seen[k]||0)+1; if(seen[k]>=3) return true; }
+  return false;
+}
+
+function mark(text){
+  const t = text.toLowerCase();
+  S.c.checklist.forEach(item=>{
+    if(S.covered.has(item.k)) return;
+    if(item.kw.some(k=>t.indexOf(k)>-1)) S.covered.add(item.k);
+  });
+}
+
+async function send(){
+  const inp = $("#input");
+  const text = inp.value.trim();
+  if(!text || S.busy || !S.c) return;
+  S.busy = true; $("#send").disabled = true;
+  inp.value=""; inp.style.height="auto";
+  bubble("s", text);
+  S.msgs.push({role:"user", content:text});
+  mark(text);
+  typing(true);
+  try{
+    const r = await fetch(FN, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
+      body:JSON.stringify({case_brief:caseText(S.c), messages:S.msgs.slice(-40)})
+    });
+    const j = await r.json().catch(function(){ return {}; });
+    typing(false);
+    if(!r.ok || j.error || !j.reply || badText(j.reply)){
+      sysMsg(j.error || t("err"));
+    } else {
+      S.msgs.push({role:"assistant", content:j.reply});
+      bubble("p", j.reply);
+      speak(j.reply);
+    }
+  }catch(e){
+    typing(false);
+    sysMsg(t("errNet"));
+  }finally{
+    S.busy=false; $("#send").disabled=false; inp.focus();
+  }
+}
+
+$("#send").onclick = send;
+$("#input").addEventListener("keydown", function(e){
+  if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }
+});
+$("#input").addEventListener("input", function(e){
+  const t=e.target; t.style.height="auto"; t.style.height=Math.min(140,t.scrollHeight)+"px";
+});
+$("#chips").addEventListener("click", function(e){
+  const b=e.target.closest(".chip"); if(!b) return;
+  $("#input").value = b.textContent; send();
+});
+
+
+/* ---------- voice: speak the answer, ask by microphone ---------- */
+const synth = window.speechSynthesis;
+let voiceOn = true, arVoice = null;
+// One Arabic voice per session: ar-EG first, then any ar. Male cases avoid voices whose
+// name reads female. The choice is made once and kept for the whole session.
+const FEMALE_HINT = /(salma|hala|zariyah|layla|laila|sana|amany|amani|hoda|fatima|maryam|nour|zeina|sara|dalia|yasmin|female|woman)/i;
+let sessionVoice = null;
+let voiceRetried = false;
+function pickVoice(){
+  if(!synth) return null;
+  const all = (synth.getVoices() || []).filter(function(v){ return /^ar/i.test(v.lang || ""); });
+  if(!all.length) return null;
+  const eg = all.filter(function(v){ return /ar[-_]EG/i.test(v.lang || ""); });
+  const pool = eg.length ? eg : all;
+  const female = !!(S.c && /\bfemale\b/i.test(S.c.who || ""));
+  const ranked = pool.slice().sort(function(a,b){
+    const af = FEMALE_HINT.test(a.name || "") ? 1 : 0;
+    const bf = FEMALE_HINT.test(b.name || "") ? 1 : 0;
+    return female ? bf - af : af - bf;
+  });
+  return ranked[0] || null;
+}
+function lockVoice(){
+  if(sessionVoice) return sessionVoice;
+  sessionVoice = pickVoice();
+  return sessionVoice;
+}
+let voicesReadyResolve = null;
+const voicesReady = new Promise(function(res){ voicesReadyResolve = res; });
+function refreshVoices(){
+  arVoice = pickVoice();
+  if(!sessionVoice) sessionVoice = pickVoice();
+  if(voicesReadyResolve && synth && (synth.getVoices() || []).length){ voicesReadyResolve(); voicesReadyResolve = null; }
+}
+if(synth){
+  refreshVoices();
+  synth.onvoiceschanged = refreshVoices;
+  setTimeout(function(){ if(voicesReadyResolve){ voicesReadyResolve(); voicesReadyResolve = null; } }, 900);
+}
+let currentAudio = null;
+function stopServerAudio(){
+  if(currentAudio){ try{ currentAudio.pause(); }catch(e){} try{ currentAudio.currentTime = 0; }catch(e){} }
+  currentAudio = null;
+}
+function stopDevice(){
+  if(!synth) return;
+  try{ synth.cancel(); }catch(e){}
+}
+// The patient's voice follows the case sex.
+const VOICES = { male: "Charon", female: "Erinome" };
+function isFemaleCase(){ return !!(S.c && /\bfemale\b/i.test(S.c.who || "")); }
+function voiceFor(){ return isFemaleCase() ? VOICES.female : VOICES.male; }
+function styleFor(){
+  return isFemaleCase()
+    ? "اقرأي النص ده بصوت ست مصرية بسيطة، بنفس طبيعي وهادئ، من غير مبالغة."
+    : "اقرأ النص ده بصوت راجل مصري بسيط، بنفس طبيعي وهادئ، من غير مبالغة.";
+}
+async function speakServer(text, src){
+  const ctl = new AbortController();
+  const timer = setTimeout(function(){ ctl.abort(); }, 25000);
+  const r = await fetch(FN, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
+    body:JSON.stringify({mode:"tts", text:text, src: src || "", sex: isFemaleCase() ? "female" : "male"}),
+    signal: ctl.signal
+  }).finally(function(){ clearTimeout(timer); });
+  const j = await r.json().catch(function(){ return {}; });
+  if(!r.ok || !j.audio) throw new Error("no audio");
+  const bin = atob(j.audio);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  stopServerAudio();
+  const url = URL.createObjectURL(new Blob([bytes], {type: j.mime || "audio/wav"}));
+  currentAudio = new Audio(url);
+  currentAudio.onended = function(){ try{ URL.revokeObjectURL(url); }catch(e){} };
+  await currentAudio.play();
+}
+function deviceSpeak(text, onFail){
+  if(!synth || !text){ if(onFail) onFail("no engine"); return; }
+  const go = function(){
+    let started = false, settled = false;
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      const v = lockVoice();
+      u.lang = (v && v.lang) || "ar-EG";
+      if(v) u.voice = v;
+      u.rate = 0.95; u.pitch = 1;
+      u.onstart = function(){ started = true; };
+      u.onerror = function(ev){
+        if(settled) return; settled = true;
+        const why = (ev && ev.error) || "error";
+        logVoice("device error: " + why);
+        if(onFail) onFail(why);
+      };
+      synth.speak(u);
+      logVoice("device speak: " + ((synth.getVoices()||[]).length) + " voices, picked " + (v ? v.name + " / " + v.lang : "none"));
+      setTimeout(function(){
+        if(settled || started) return;
+        if(synth.speaking || synth.pending) return;
+        settled = true;
+        logVoice("device did not start");
+        if(onFail) onFail("did not start");
+      }, 1800);
+    }catch(e){ logVoice("device speak failed: " + e); if(onFail) onFail(String(e)); }
+  };
+  // Never cancel right before speak: on Android that swallows the utterance.
+  if(synth.speaking || synth.pending){ setTimeout(function(){ try{ synth.cancel(); }catch(e){} setTimeout(go, 70); }, 80); }
+  else go();
+}
+// Device voice first for every case, whenever the phone has an Arabic voice. The server is
+// only the fallback: no Arabic voice on the device, or the device failed to speak. The source
+// is locked on the first line of the session and kept, and the sex never flips mid-session.
+const SERVER_SRC = { male: ["gemini", "pollinations"], female: ["google", "gemini"] };
+async function sessionSrc(){
+  if(S.ttsSrc) return S.ttsSrc;
+  await Promise.race([voicesReady, new Promise(function(r){ setTimeout(r, 900); })]);
+  const v = lockVoice();
+  S.ttsSrc = v ? "device" : (isFemaleCase() ? "google" : "gemini");
+  logVoice("voice source locked: " + S.ttsSrc + (v ? " | device voice " + v.name + " / " + v.lang : " | no Arabic device voice"));
+  return S.ttsSrc;
+}
+async function serverSpeak(text){
+  stopDevice();
+  const list = isFemaleCase() ? SERVER_SRC.female : SERVER_SRC.male;
+  for(let i=0;i<list.length;i++){
+    try{ await speakServer(text, list[i]); logVoice("اتشغل من السيرفر (" + list[i] + ")"); return true; }
+    catch(e){ logVoice("server " + list[i] + " failed: " + e); }
+  }
+  logVoice("مفيش صوت من السيرفر دلوقتي");
+  return false;
+}
+async function playReply(text, fromTap){
+  if(!text) return;
+  const src = await sessionSrc();
+  if(src === "device" && !S.deviceDead){
+    stopServerAudio();
+    deviceSpeak(text, function(why){
+      S.deviceDead = true;
+      logVoice("صوت الجهاز فشل (" + why + ") — بجرب السيرفر");
+      serverSpeak(text);
+    });
+    return;
+  }
+  await serverSpeak(text);
+}
+function speak(text){
+  if(!voiceOn || !text) return;
+  playReply(text, false);
+}
+/* ---- voice diagnostics: one tap primes the engine; the test button says why it is quiet ---- */
+function logVoice(m){
+  const d = document.getElementById("voicelog");
+  if(d) d.textContent = String(m).slice(0, 400);
+  try{ console.log("[voice]", m); }catch(e){}
+}
+let voicePrimed = false;
+function primeVoice(){
+  if(voicePrimed || !synth) return;
+  voicePrimed = true;
+  try{
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0; u.rate = 2;
+    synth.speak(u);
+    logVoice("engine primed");
+  }catch(e){}
+}
+document.addEventListener("click", primeVoice, true);
+document.addEventListener("touchstart", primeVoice, true);
+(function(){
+  const vb = document.getElementById("voice");
+  if(!vb || !vb.parentNode) return;
+  const t = el("button", "voicebtn", "\ud83d\udd0a جرّب الصوت");
+  t.type = "button";
+  t.id = "voicetest";
+  t.onclick = async function(){
+    primeVoice();
+    const vs = (synth && synth.getVoices) ? (synth.getVoices() || []).filter(function(v){ return /^ar/i.test(v.lang || ""); }) : [];
+    const names = vs.map(function(v){ return v.name + " (" + v.lang + ")"; }).join(" · ");
+    const sentence = "السلام عليكم يا دكتور، أنا المريض، عندي وجع في بطني من امبارح بالليل.";
+    const info = "أصوات عربية: " + vs.length + (names ? " — " + names : " — مفيش. لتفعيل صوت عربي على أندرويد: Settings > Text-to-speech > Google TTS > install Arabic");
+    logVoice(info);
+    const src = await sessionSrc();
+    if(src === "device" && !S.deviceDead){
+      logVoice("صوت الجهاز. " + info);
+      deviceSpeak(sentence, function(why){
+        S.deviceDead = true;
+        logVoice("الجهاز فشل (" + why + ") — بجرب السيرفر. " + info);
+        serverSpeak(sentence);
+      });
+      return;
+    }
+    logVoice("السيرفر. " + info);
+    serverSpeak(sentence);
+  };
+  vb.parentNode.insertBefore(t, vb.nextSibling);
+  const lg = el("div", "voicelog", "");
+  lg.id = "voicelog";
+  lg.style.cssText = "font-size:11px;color:#667;padding:2px 8px;max-width:100%;white-space:pre-wrap;text-align:start";
+  t.parentNode.parentNode.insertBefore(lg, t.parentNode.nextSibling);
+})();
+
+async function openPatient(c){
+  sessionVoice = null;
+  voiceRetried = false;
+  S.ttsSrc = null;
+  S.deviceDead = false;
+  stopServerAudio(); stopDevice();
+  typing(true);
+  try{
+    const r = await fetch(FN, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
+      body:JSON.stringify({mode:"opening", case_brief:caseText(c)})
+    });
+    const j = await r.json().catch(function(){ return {}; });
+    typing(false);
+    const rep = (r.ok && j.reply && !badText(j.reply)) ? j.reply : "السلام عليكم يا دكتور";
+    S.msgs.push({role:"assistant", content:rep});
+    bubble("p", rep);
+    speak(rep);
+  }catch(e){ typing(false); }
+}
+$("#voice").onclick = function(){
+  voiceOn = !voiceOn;
+  this.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+  this.classList.toggle("off", !voiceOn);
+  this.textContent = voiceOn ? "\u25b6 Voice on" : "\u25a0 Voice off";
+  if(!voiceOn){ stopServerAudio(); stopDevice(); }
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+function micState(on){
+  listening = on;
+  const b = $("#mic");
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-label", on ? "Listening, tap to stop" : "Ask by voice");
+}
+let recorder=null, chunks=[], recBusy=false, recStart=0;
+function blobToB64(blob){
+  return new Promise(function(res,rej){
+    const fr = new FileReader();
+    fr.onload = function(){ const d = String(fr.result); res(d.slice(d.indexOf(",")+1)); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+async function startRecording(){
+  if(!navigator.mediaDevices || !window.MediaRecorder || !navigator.mediaDevices.getUserMedia) return false;
+  const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const track = stream.getAudioTracks()[0];
+  // Do not start until the microphone track is actually live, otherwise the blob comes out empty.
+  if(track && track.readyState !== "live"){
+    await new Promise(function(r){ track.onunmute = r; setTimeout(r, 900); });
+  }
+  const mime = (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) ? "audio/webm;codecs=opus" : "";
+  chunks = [];
+  try{ recorder = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream); }
+  catch(e){ stream.getTracks().forEach(function(t){t.stop();}); return false; }
+  recorder.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = async function(){
+    stream.getTracks().forEach(function(t){ t.stop(); });
+    micState(false);
+    const blob = new Blob(chunks, {type: (chunks[0] && chunks[0].type) || "audio/webm"});
+    const dur = (Date.now() - recStart) / 1000;
+    if(!blob.size || dur < 0.7){ sysMsg(t("noSpeech")); $("#input").focus(); return; }
+    // A silent or very quiet clip is what makes the transcriber invent words, so check the level first.
+    let peak = 1;
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ab = await blob.arrayBuffer();
+      const ctx = new AC();
+      const buf = await ctx.decodeAudioData(ab);
+      const d = buf.getChannelData(0);
+      let mx = 0;
+      for(let i=0;i<d.length;i+=16){ const v = Math.abs(d[i]); if(v>mx) mx = v; }
+      peak = mx; try{ ctx.close(); }catch(e){}
+    }catch(e){ peak = 1; }
+    window.__lastRec = {bytes: blob.size, seconds: Math.round(dur*10)/10, peak: Math.round(peak*1000)/1000};
+    if(peak < 0.02){
+      sysMsg(LANG==="ar" ? "التسجيل صامت أو واطي أوي. جرّب تاني وقرب من الميك." : "That recording was silent or far too quiet. Try again, closer to the mic.");
+      $("#input").focus(); return;
+    }
+    recBusy = true;
+    sysMsg(t("transcribing"));
+    try{
+      const b64 = await blobToB64(blob);
+      const r = await fetch(FN, {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
+        body:JSON.stringify({mode:"stt", audio:b64, mime: blob.type || "audio/webm"})
+      });
+      const j = await r.json().catch(function(){ return {}; });
+      if(!r.ok || !j.text){ sysMsg(t("sttFail")); $("#input").focus(); return; }
+      $("#input").value = j.text;
+      $("#input").dispatchEvent(new Event("input"));
+      $("#input").focus();
+      sysMsg(LANG==="ar" ? "ده اللي اتقال. عدّل لو محتاج وبعدين دوس إرسال." : "That is what I heard. Edit it if you need to, then press send.");
+    }catch(e){
+      sysMsg(t("sttFail")); $("#input").focus();
+    }finally{
+      recBusy = false;
+    }
+  };
+  recStart = Date.now();
+  recorder.start(250);
+  micState(true);
+  sysMsg(t("listening"));
+  return true;
+}
+$("#mic").onclick = async function(){
+  if(recBusy) return;
+  if(recorder && recorder.state === "recording"){ try{ recorder.stop(); }catch(e){} return; }
+  let started = false;
+  try{ started = await startRecording(); }
+  catch(e){
+    if(e && (e.name === "NotAllowedError" || e.name === "SecurityError")){ sysMsg(t("micBlocked")); return; }
+    started = false;
+  }
+  if(started) return;
+  if(!SR){ sysMsg(t("voiceNo")); return; }
+  if(listening){ try{ rec.stop(); }catch(e){} return; }
+  if(!rec){
+    rec = new SR();
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = function(e){
+      let txt = "";
+      for(let i=0;i<e.results.length;i++) txt += e.results[i][0].transcript;
+      $("#input").value = txt;
+      const done = e.results[e.results.length-1].isFinal;
+      if(done && txt.trim()){ micState(false); $("#input").dispatchEvent(new Event("input")); $("#input").focus(); }
+    };
+    rec.onerror = function(e){
+      micState(false);
+      if(e.error === "not-allowed" || e.error === "service-not-allowed"){ sysMsg(t("micBlocked")); }
+      else if(e.error === "no-speech"){ sysMsg(t("noSpeech")); }
+      else { sysMsg(t("sttFail")); }
+      $("#input").focus();
+    };
+    rec.onend = function(){ micState(false); };
+  }
+  rec.lang = $("#lang").value;
+  try{ rec.start(); micState(true); }
+  catch(e){ micState(false); sysMsg(t("voiceNo")); $("#input").focus(); }
+};
+
+function patientDebrief(){
+  const c = S.c;
+  if(!c || !S.msgs.length) return;
+  const tok = TOKENS[c.id] || DEBRIEF_TOKEN;
+  const msgs = S.msgs.slice(-40).concat([{role:"user", content:tok}]);
+  fetch(FN, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
+    body:JSON.stringify({case_brief:caseText(c), messages:msgs})
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.reply && !badText(j.reply)) bubble("p", j.reply);
+  }).catch(function(){});
+}
+$("#finish").addEventListener("click", patientDebrief);
+$("#finish").onclick = function(){
+  const c=S.c; if(!c) return;
+  $("#dxName").textContent = c.dx;
+  $("#dxWho").textContent = c.who;
+  const ok=[], no=[];
+  c.checklist.forEach(function(i){ (S.covered.has(i.k)?ok:no).push(i); });
+  const pct = Math.round(100*ok.length/c.checklist.length);
+  $("#scoreBar").style.width = pct+"%";
+  $("#scoreTxt").textContent = ok.length+" / "+c.checklist.length;
+  function fill(node,items,cls,sym){
+    node.innerHTML="";
+    if(!items.length){ node.appendChild(el("li",cls,t("empty"))); return; }
+    items.forEach(function(i){
+      const li=el("li",cls); li.appendChild(el("span","ic",sym)); li.appendChild(el("span",null,i.label)); node.appendChild(li);
+    });
+  }
+  fill($("#okList"), ok, "ok", "\u2713");
+  fill($("#noList"), no, "no", "\u2013");
+  fill($("#examList"), c.exam.map(function(x){return {label:x};}), "ok", "\u2022");
+  fill($("#flagList"), c.flags.map(function(x){return {label:x};}), "no", "!");
+  $("#notesPanel").hidden = true; $("#nextPanel").hidden = true;
+  $("#markNote").textContent = t("marking");
+  show("debrief");
+  markWithModel(c);
+};
+
+async function markWithModel(c){
+  const transcript = S.msgs.filter(function(m){ return m.role==="user" || m.role==="assistant"; })
+    .map(function(m){ return {role:m.role, content:m.content}; });
+  const fallback = function(){
+    $("#markNote").textContent = t("fallback");
+  };
+  if(!transcript.length){ fallback(); return; }
+  try{
+    const r = await fetch(FN, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
+      body:JSON.stringify({mode:"debrief", lang:LANG, diagnosis:c.dx, case_brief:caseText(c), exam:c.exam, flags:c.flags, checklist:c.checklist.map(function(i){return {k:i.k,label:i.label};}), transcript:transcript})
+    });
+    const j = await r.json().catch(function(){ return {}; });
+    if(!r.ok || !j.items || !j.items.length){ fallback(); return; }
+    const hit = {};
+    j.items.forEach(function(x){ if(x && x.k) hit[x.k] = !!x.covered; });
+    const ok=[], no=[];
+    c.checklist.forEach(function(i){ ((hit.hasOwnProperty(i.k) ? hit[i.k] : S.covered.has(i.k)) ? ok : no).push(i); });
+    const pct = Math.round(100*ok.length/c.checklist.length);
+    $("#scoreBar").style.width = pct+"%";
+    $("#scoreTxt").textContent = ok.length+" / "+c.checklist.length;
+    function fill(node,items,cls,sym){
+      node.innerHTML="";
+      if(!items.length){ node.appendChild(el("li",cls,t("empty"))); return; }
+      items.forEach(function(i){
+        const li=el("li",cls); li.appendChild(el("span","ic",sym)); li.appendChild(el("span",null,i.label)); node.appendChild(li);
+      });
+    }
+    fill($("#okList"), ok, "ok", "\u2713");
+    fill($("#noList"), no, "no", "\u2013");
+    $("#markNote").textContent = t("marked");
+    if(typeof j.score === "number"){
+      $("#perfPanel").hidden = false;
+      $("#perfBar").style.width = Math.max(0,Math.min(100,j.score))+"%";
+      $("#perfTxt").textContent = j.score+" / 100";
+      $("#perfLevel").textContent = (j.level ? j.level : "") + " " + t("scoreNote");
+      $("#domList").innerHTML = "";
+      (j.domains||[]).forEach(function(d){
+        if(!d || typeof d.score !== "number") return;
+        var li = el("li","ok");
+        li.appendChild(el("span","ic","\u2022"));
+        li.appendChild(el("span",null, String(d.name||"") + "  " + d.score + " / " + (d.max||"")));
+        $("#domList").appendChild(li);
+      });
+      $("#domList").hidden = !$("#domList").children.length;
+    }
+    function simple(panel, list, items, cls, sym){
+      var node = $(list); node.innerHTML = "";
+      (items||[]).forEach(function(x){
+        var li = el("li",cls); li.appendChild(el("span","ic",sym)); li.appendChild(el("span",null,String(x))); node.appendChild(li);
+      });
+      var pn = panel ? $(panel) : null;
+      if(pn) pn.hidden = !node.children.length;
+    }
+    simple("#partialPanel","#partialList",(j.partial||[]).map(function(x){
+      var tx = String(x.label||"");
+      if(x.missing) tx += " - " + t("missingShort") + ": " + x.missing;
+      if(x.better) tx += " - " + t("betterShort") + ": " + x.better;
+      return tx;
+    }),"no","\u2013");
+    simple("#critPanel","#critList",j.critical,"ok","\u2192");
+    simple("#learnPanel","#learnList",j.learning,"ok","\u2022");
+    simple("#idealPanel","#idealList",j.ideal,"ok","\u2022");
+    var comm = [];
+    ((j.comm&&j.comm.didWell)||[]).forEach(function(x){ comm.push("\u2713 " + x); });
+    ((j.comm&&j.comm.improve)||[]).forEach(function(x){ comm.push("\u2013 " + x); });
+    if(j.comm && j.comm.tip) comm.push("\u2192 " + j.comm.tip);
+    simple("#commPanel","#commList",comm,"ok","\u2022");
+    simple(null,"#whyList",j.why,"ok","\u2022");
+    if((j.why||[]).length){ $("#whyList").hidden = false; }
+    simple(null,"#negList",j.negatives,"no","\u2022");
+    if((j.negatives||[]).length){ $("#negList").hidden = false; }
+    if(j.notes && j.notes.length){ fill($("#notesList"), j.notes.map(function(x){return {label:x};}), "ok", "\u2022"); $("#notesPanel").hidden = false; }
+    if(j.next && j.next.length){ fill($("#nextList"), j.next.map(function(x){return {label:x};}), "no", "\u2192"); $("#nextPanel").hidden = false; }
+  }catch(e){ fallback(); }
+}
+
+applyLang();
+$("#uiLang").onclick = function(){ LANG = LANG==="ar" ? "en" : "ar"; applyLang(); };
+if(location.hash==="#blind"){ $("#blind").click(); }
+</script>
+</body>
+</html>
