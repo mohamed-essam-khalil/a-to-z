@@ -1532,18 +1532,16 @@ function deviceSpeak(text, onFail){
   if(synth.speaking || synth.pending){ setTimeout(function(){ try{ synth.cancel(); }catch(e){} setTimeout(go, 70); }, 80); }
   else go();
 }
-// Device voice first for every case, whenever the phone has an Arabic voice. The server is
-// only the fallback: no Arabic voice on the device, or the device failed to speak. The source
-// is locked on the first line of the session and kept, and the sex never flips mid-session.
-// The server speaks with Microsoft's Egyptian neural voices (Edge) first: a real Egyptian
-// male or female voice. Gemini, then Google Translate, stay behind it so it never goes silent.
+// The server speaks with Microsoft's Egyptian neural voices (Edge): a real Egyptian male or
+// female voice, and it is what plays by default. The phone's own voice is only the fallback,
+// for when the voice service or the network is down, so the patient never goes quiet.
+// Gemini, then Google Translate, sit behind Edge. The source is locked on the first line of
+// the session and kept, and the sex never flips mid-session.
 const SERVER_SRC = { male: ["edge", "gemini", "google"], female: ["edge", "gemini", "google"] };
 async function sessionSrc(){
   if(S.ttsSrc) return S.ttsSrc;
-  await Promise.race([voicesReady, new Promise(function(r){ setTimeout(r, 900); })]);
-  const v = lockVoice();
-  S.ttsSrc = v ? "device" : "edge";
-  logVoice("voice source locked: " + S.ttsSrc + (v ? " | device voice " + v.name + " / " + v.lang : " | no Arabic device voice"));
+  S.ttsSrc = "server";
+  logVoice("voice source locked: server (" + (isFemaleCase() ? "ar-EG-SalmaNeural" : "ar-EG-ShakirNeural") + ")");
   return S.ttsSrc;
 }
 async function serverSpeak(text){
@@ -1559,16 +1557,17 @@ async function serverSpeak(text){
 async function playReply(text, fromTap){
   if(!text) return;
   const src = await sessionSrc();
-  if(src === "device" && !S.deviceDead){
-    stopServerAudio();
-    deviceSpeak(text, function(why){
-      S.deviceDead = true;
-      logVoice("صوت الجهاز فشل (" + why + ") — بجرب السيرفر");
-      serverSpeak(text);
-    });
-    return;
+  if(src === "server" && !S.serverDead){
+    if(await serverSpeak(text)) return;
+    S.serverDead = true;
+    logVoice("السيرفر مش راضي يشتغل — بجرب صوت الموبايل");
   }
-  await serverSpeak(text);
+  if(S.deviceDead) return;
+  stopServerAudio();
+  deviceSpeak(text, function(why){
+    S.deviceDead = true;
+    logVoice("صوت الموبايل فشل (" + why + ")");
+  });
 }
 function speak(text){
   if(!voiceOn || !text) return;
@@ -1607,17 +1606,15 @@ document.addEventListener("touchstart", primeVoice, true);
     const info = "أصوات عربية: " + vs.length + (names ? " — " + names : " — مفيش. لتفعيل صوت عربي على أندرويد: Settings > Text-to-speech > Google TTS > install Arabic");
     logVoice(info);
     const src = await sessionSrc();
-    if(src === "device" && !S.deviceDead){
-      logVoice("صوت الجهاز. " + info);
-      deviceSpeak(sentence, function(why){
-        S.deviceDead = true;
-        logVoice("الجهاز فشل (" + why + ") — بجرب السيرفر. " + info);
-        serverSpeak(sentence);
-      });
-      return;
-    }
     logVoice("السيرفر. " + info);
-    serverSpeak(sentence);
+    if(await serverSpeak(sentence)) return;
+    S.serverDead = true;
+    if(S.deviceDead) return;
+    logVoice("السيرفر مش راضي يشتغل — بجرب صوت الموبايل. " + info);
+    deviceSpeak(sentence, function(why){
+      S.deviceDead = true;
+      logVoice("الجهاز فشل (" + why + "). " + info);
+    });
   };
   vb.parentNode.insertBefore(t, vb.nextSibling);
   const lg = el("div", "voicelog", "");
@@ -1631,6 +1628,7 @@ async function openPatient(c){
   voiceRetried = false;
   S.ttsSrc = null;
   S.deviceDead = false;
+  S.serverDead = false;
   stopServerAudio(); stopDevice();
   typing(true);
   try{
